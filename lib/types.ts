@@ -189,3 +189,43 @@ export interface Campaign {
   cta: string;
   tone: "informativo" | "urgente";
 }
+
+/** De dónde sale un dato de una localidad afectada, y de cuándo es. */
+export interface PlaceSource {
+  name: string;
+  url: string;
+  /** Fecha de la nota o del parte, AAAA-MM-DD. */
+  date: string;
+}
+
+/**
+ * `evacuados`: una fuente reportó gente fuera de su casa ahí. `alerta`: el
+ * río está sobre la cota de evacuación o cerca. No es una escala propia.
+ */
+export type PlaceLevel = "evacuados" | "alerta";
+
+export const PLACE_LEVEL_LABEL: Record<PlaceLevel, string> = {
+  evacuados: "Con evacuados",
+  alerta: "Río en alerta",
+};
+
+/**
+ * Una localidad afectada por una emergencia que no es fuego. Es lo que un
+ * `Hotspot` no puede decir: no hay hectáreas, hay gente y altura de río.
+ */
+export interface AffectedPlace {
+  name: string;
+  province: string;
+  river?: string;
+  lat: number;
+  lon: number;
+  level: PlaceLevel;
+  /** Lo que dijo cada fuente, con sus palabras. */
+  facts: { text: string; source: PlaceSource }[];
+}
+
+export interface ProvinceTotal {
+  province: string;
+  /** Personas evacuadas y autoevacuadas. */
+  people: number;
+}

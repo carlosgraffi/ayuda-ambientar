@@ -7,6 +7,17 @@ import {
 } from "@/content/patagonia/situation";
 import { organizations as orgsCorrientes } from "@/content/corrientes/organizations";
 import { lastReviewed as revCorrientes } from "@/content/corrientes/situation";
+import { organizations as orgsLitoral } from "@/content/litoral/organizations";
+import {
+  campaigns as campLitoral,
+  lastReviewed as revLitoral,
+} from "@/content/litoral/situation";
+import {
+  places as placesLitoral,
+  provinceTotals as totalsLitoral,
+  totalsSource as totalsSourceLitoral,
+} from "@/content/litoral/places";
+import type { AffectedPlace, PlaceSource, ProvinceTotal } from "./types";
 import regions from "@/content/regions.json";
 
 /**
@@ -110,6 +121,24 @@ export interface Tenant {
 
 export const TENANTS: Tenant[] = [
   {
+    slug: "litoral-2026",
+    campaign: "litoral",
+    name: "Inundaciones en el Litoral",
+    shortName: "Litoral",
+    headline: "¿Cómo **ayudar** ante las inundaciones del Litoral?",
+    lead: "Crecidas de los ríos Paraguay, Paraná y Uruguay en Formosa, Chaco, Corrientes, Misiones, Santa Fe y Entre Ríos.",
+    disasterType: "agua",
+    emergencyStatus: "activa",
+    year: 2026,
+    countryCode: "AR",
+    hosts: [],
+    lastReviewed: revLitoral,
+    // Vacía a propósito: nada se publica sin verificar.
+    organizations: orgsLitoral,
+    hotspots: [],
+    campaigns: campLitoral,
+  },
+  {
     slug: "patagonia-2026",
     campaign: "patagonia",
     name: "Incendios en la Patagonia",
@@ -206,6 +235,26 @@ export function enCurso(t: Tenant): boolean {
  * formato que las dos pueden leer.
  */
 export const REGION_BBOX = regions as Record<string, number[]>;
+
+/**
+ * Las localidades afectadas, indexadas por campaña como el recuadro del
+ * mapa de focos. Viven en `content/` y no en la base: es contenido que se
+ * releva y se audita a mano, y así una campaña de agua no pide una
+ * migración para poder salir.
+ */
+export interface Situacion {
+  places: AffectedPlace[];
+  totals: ProvinceTotal[];
+  totalsSource: PlaceSource;
+}
+
+export const SITUACION: Record<string, Situacion> = {
+  litoral: {
+    places: placesLitoral,
+    totals: totalsLitoral,
+    totalsSource: totalsSourceLitoral,
+  },
+};
 
 export function getTenant(slug: string): Tenant | undefined {
   return TENANTS.find((t) => t.slug === slug);

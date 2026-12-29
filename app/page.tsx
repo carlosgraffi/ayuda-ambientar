@@ -78,8 +78,16 @@ function TarjetaInstancia({ t }: { t: Tenant }) {
         <p className="metric-label">Organizaciones</p>
         <p className="metric-value">{num(t.organizations.length)}</p>
         <p className="metric-sub">
-          con sus datos chequeados a mano, revisados{" "}
-          {relativeTime(t.lastReviewed)}
+          {t.organizations.length === 0 && !estaCerrada(t) ? (
+            // Recién abierta: cero no es "nadie ayuda", es "todavía no
+            // terminamos de chequear".
+            <>en verificación · relevado {relativeTime(t.lastReviewed)}</>
+          ) : (
+            <>
+              con sus datos chequeados a mano, revisados{" "}
+              {relativeTime(t.lastReviewed)}
+            </>
+          )}
         </p>
       </div>
 

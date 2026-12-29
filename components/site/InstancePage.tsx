@@ -2,6 +2,7 @@ import Image from "next/image";
 import { brand } from "@/lib/brand";
 import {
   REGION_BBOX,
+  SITUACION,
   SITUATION_HEADING,
   edicionVigente,
   estaCerrada,
@@ -17,6 +18,8 @@ import { FiresMapPanel } from "./FiresMapPanel";
 import { ClosedNotice } from "./ClosedNotice";
 import { CampaignResultsPanel } from "./CampaignResultsPanel";
 import { RiskPanel } from "./RiskPanel";
+import { AffectedMapPanel } from "./AffectedMapPanel";
+import { AffectedList } from "./AffectedList";
 
 /**
  * La página de una instancia. La misma para todas: lo que cambia son los
@@ -51,6 +54,9 @@ export function InstancePage({ tenant }: { tenant: Tenant }) {
 
   const cerrada = estaCerrada(tenant);
   const vigente = cerrada ? edicionVigente(tenant.campaign) : undefined;
+  // Localidades afectadas relevadas a mano. Hoy sólo las campañas de agua.
+  const situacion = SITUACION[tenant.campaign];
+  const sinOrganizaciones = organizations.length === 0 && !cerrada;
 
   return (
     // El tipo de desastre vive acá y no en <html>: es lo que permite que
@@ -124,6 +130,13 @@ export function InstancePage({ tenant }: { tenant: Tenant }) {
             </p>
           </div>
 
+          {situacion && (
+            <div className="flex flex-col gap-10">
+              {!cerrada && <AffectedMapPanel places={situacion.places} />}
+              <AffectedList situacion={situacion} />
+            </div>
+          )}
+
           {/* Un mapa de focos ACTIVOS en una campaña cerrada mostraría el
               fuego de hoy junto a datos de otro año. Y una campaña sin
               recuadro en regions.json directamente no tiene mapa: mejor
@@ -143,6 +156,7 @@ export function InstancePage({ tenant }: { tenant: Tenant }) {
         {/* Antes del fuego. Se muestra siempre, también con la campaña
             cerrada: el riesgo del año que viene no depende de si la
             colecta del año pasado sigue abierta. */}
+        {tenant.disasterType === "fuego" && (
         <section className="section-subtle">
           <div className="container section-tight">
             <div className="section-head">
@@ -156,6 +170,7 @@ export function InstancePage({ tenant }: { tenant: Tenant }) {
             <RiskPanel campaign={tenant.campaign} />
           </div>
         </section>
+        )}
 
         <section className="section-subtle">
           <div className="container section-tight">
@@ -163,20 +178,50 @@ export function InstancePage({ tenant }: { tenant: Tenant }) {
               <p className="eyebrow">Cómo ayudar</p>
               <h2 className="heading-2">Organizaciones que reciben donaciones</h2>
               <p className="lead">
-                Cada tarjeta muestra qué hacen y quién recibe la
-                transferencia, antes de pedirte nada.
+                {sinOrganizaciones
+                  ? "Las estamos chequeando una por una. No publicamos ningún alias sin verificar."
+                  : "Cada tarjeta muestra qué hacen y quién recibe la transferencia, antes de pedirte nada."}
               </p>
             </div>
 
-            <div className="mb-6">
-              <Disclaimer />
-            </div>
+            {sinOrganizaciones ? (
+              /* Una campaña recién abierta no tiene a nadie verificado
+                 todavía. Se dice, y se abre la puerta: una lista vacía con
+                 filtros parece un sitio roto. */
+              <div
+                className="card flex flex-col items-start gap-4"
+                style={{ background: "var(--cta-soft)", borderColor: "var(--cta-border)" }}
+              >
+                <h3 className="heading-3">Todavía no hay organizaciones publicadas.</h3>
+                <p style={{ color: "var(--text-muted)" }}>
+                  Si tu organización está recibiendo ayuda para {shortName},
+                  registrala: lleva cinco minutos y es gratis.
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <a href="/registrarse/" className="btn btn-cta btn-md">
+                    Registrar una organización
+                  </a>
+                  <a
+                    href={`mailto:${brand.contactEmail}?subject=${encodeURIComponent(`Colecta para ${shortName}`)}`}
+                    className="btn btn-secondary btn-md"
+                  >
+                    Avisar de una colecta
+                  </a>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="mb-6">
+                  <Disclaimer />
+                </div>
 
-            <OrgList
-              organizations={organizations}
-              tenantSlug={tenant.slug}
-              closed={cerrada}
-            />
+                <OrgList
+                  organizations={organizations}
+                  tenantSlug={tenant.slug}
+                  closed={cerrada}
+                />
+              </>
+            )}
           </div>
         </section>
 
