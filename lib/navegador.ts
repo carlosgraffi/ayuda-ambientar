@@ -25,24 +25,27 @@ export function esIOS(ua: string): boolean {
 }
 
 /**
- * La misma dirección, pero pidiéndole al sistema que la abra afuera.
- * Devuelve `null` cuando no hay forma de pedirlo (escritorio).
+ * La misma dirección, pero pidiéndole al sistema que la abra afuera. Van
+ * en orden de preferencia: se prueba la primera y, si el teléfono no
+ * responde, la siguiente. Lista vacía cuando no hay forma (escritorio).
+ *
+ * Chrome va primero en los dos sistemas porque es lo que usa la mayoría.
  *
  * · Android: un `intent` dirigido a Chrome.
- * · iPhone: el esquema `x-safari-https`, que existe desde iOS 17. En
- *   versiones anteriores no hace nada, y por eso la banda además explica
- *   cómo salir a mano.
+ * · iPhone: Chrome (`googlechromes`) y, si no está instalado, Safari
+ *   (`x-safari-https`, que existe desde iOS 17). Si nada responde, la
+ *   banda explica cómo salir a mano.
  */
-export function enlaceAfuera(url: URL, ua: string): string | null {
-  if (url.protocol !== "https:") return null;
+export function enlacesAfuera(url: URL, ua: string): string[] {
+  if (url.protocol !== "https:") return [];
   const resto = `${url.host}${url.pathname}${url.search}`;
   if (esAndroid(ua)) {
-    return `intent://${resto}#Intent;scheme=https;package=com.android.chrome;end`;
+    return [`intent://${resto}#Intent;scheme=https;package=com.android.chrome;end`];
   }
   if (esIOS(ua)) {
-    return `x-safari-https://${resto}`;
+    return [`googlechromes://${resto}`, `x-safari-https://${resto}`];
   }
-  return null;
+  return [];
 }
 
 /**
