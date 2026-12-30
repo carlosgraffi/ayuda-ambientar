@@ -19,6 +19,11 @@ export interface RailAction {
   /** Sólo para `deeplink`. */
   href?: string;
   /**
+   * Paquete de la app en Android. Con esto el enlace pide esa app por
+   * nombre en vez de confiar en que el navegador la reconozca.
+   */
+  androidPackage?: string;
+  /**
    * Color de marca de un tercero. Se reproduce exacto y no se restila: en
    * un botón de donación el reconocimiento es toda la función.
    */
@@ -51,8 +56,11 @@ const RAILS: Record<RailId, Rail> = {
       {
         kind: "deeplink",
         label: "Transferir con",
-        // Abre la app si está instalada; el navegador cae al sitio solo.
-        href: "https://www.mercadopago.com.ar/",
+        // La sección de transferencias. Mercado Pago declara esta ruta
+        // como enlace de su app; sin la app, cae al sitio. El alias no
+        // viaja en el enlace: la tarjeta lo copia antes de abrir.
+        href: "https://www.mercadopago.com.ar/money-transfer",
+        androidPackage: "com.mercadopago.wallet",
         brandClass: "btn-mercadopago",
         // El SVG es 1048×425 (relación ~2.47), así que a 28px de alto
         // ocupa unos 69px de ancho y el logotipo sigue siendo legible.

@@ -3,7 +3,7 @@
 import { safeUrl } from "@/lib/safe-url";
 import Image from "next/image";
 import { Copy, Check, Flame, Instagram, Newspaper, Mail, Share2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Organization, OrgLink } from "@/lib/types";
 import { ORG_TYPE_LABEL, URGENCY_LABEL } from "@/lib/types";
 import { VerificationBadge } from "./VerificationBadge";
@@ -11,6 +11,7 @@ import { ValidatedBy } from "./ValidatedBy";
 import { getRail, primaryChannel } from "@/lib/rails";
 import { num } from "@/lib/format";
 import { track } from "@/lib/track";
+import { enlaceAppAndroid, esAndroid } from "@/lib/navegador";
 
 /**
  * La tarjeta responde tres preguntas antes de pedir plata:
@@ -83,6 +84,12 @@ export function OrgCard({
   onCopied: (message: string) => void;
 }) {
   const [copied, setCopied] = useState(false);
+  // Se resuelve después de montar: el HTML es estático y no sabe de
+  // teléfonos.
+  const [android, setAndroid] = useState(false);
+  useEffect(() => {
+    setAndroid(esAndroid(navigator.userAgent));
+  }, []);
   const channel = primaryChannel(org.channels);
   if (!channel) return null;
 
@@ -101,6 +108,31 @@ export function OrgCard({
       onCopied("No se pudo copiar. Seleccionalo y copialo a mano.");
     }
   }
+
+  /**
+   * Transferir copia el alias y abre la app. Nada de esto frena el
+   * enlace: la navegación tiene que salir del toque mismo, o el teléfono
+   * abre la web en vez de la app.
+   */
+  function abrirTransferencia() {
+    track(tenantSlug, "abrir_transferencia", org.slug);
+    try {
+      void navigator.clipboard
+        .writeText(channel!.identifier)
+        .then(() => {
+          track(tenantSlug, "copiar_alias", org.slug);
+          onCopied("Alias copiado. Pegalo en Mercado Pago.");
+        })
+        .catch(() => {});
+    } catch {
+      // Sin portapapeles, el alias sigue a la vista para copiarlo a mano.
+    }
+  }
+
+  const transferHref =
+    deeplink?.href && android && deeplink.androidPackage
+      ? enlaceAppAndroid(deeplink.href, deeplink.androidPackage)
+      : deeplink?.href;
 
   return (
     <article
@@ -252,11 +284,12 @@ export function OrgCard({
       <div className="flex items-center gap-2.5">
         {deeplink && !closed && (
           <a
-            href={deeplink.href}
-            target="_blank"
+            href={transferHref}
+            // En Android el enlace pide la app y no hace falta pestaña.
+            target={android ? undefined : "_blank"}
             rel="noopener noreferrer"
             className={`btn ${deeplink.brandClass} btn-lg grow`}
-            onClick={() => track(tenantSlug, "abrir_transferencia", org.slug)}
+            onClick={abrirTransferencia}
           >
             <span className="text-base">{deeplink.label}</span>
             {deeplink.brandLogo && (

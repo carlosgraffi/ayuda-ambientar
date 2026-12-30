@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
 import { brand } from "@/lib/brand";
 import { DemoBanner } from "@/components/site/DemoBanner";
+import { SalirDeRedSocial } from "@/components/site/SalirDeRedSocial";
 import "./globals.css";
 
 /**
@@ -63,6 +64,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
       <body>
+        <SalirDeRedSocial />
         <DemoBanner />
         {children}
       </body>
