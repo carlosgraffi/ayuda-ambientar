@@ -59,7 +59,14 @@ export function EvidenceList({ items }: { items: OrgEvidence[] }) {
  * se ancla a la fila que lo contiene (que tiene que ser `relative`), no al
  * botón: así nunca se sale del ancho de la tarjeta.
  */
-export function EvidencePopover({ items }: { items: OrgEvidence[] }) {
+export function EvidencePopover({
+  items,
+  alAbrir,
+}: {
+  items: OrgEvidence[];
+  /** Para medir cuánto se mira la evidencia. */
+  alAbrir?: () => void;
+}) {
   const [abierto, setAbierto] = useState(false);
   const raiz = useRef<HTMLSpanElement>(null);
   const id = useId();
@@ -90,7 +97,10 @@ export function EvidencePopover({ items }: { items: OrgEvidence[] }) {
         style={{ cursor: "pointer" }}
         aria-expanded={abierto}
         aria-controls={id}
-        onClick={() => setAbierto((v) => !v)}
+        onClick={() => {
+          if (!abierto) alAbrir?.();
+          setAbierto(!abierto);
+        }}
       >
         <FileSearch size={12} strokeWidth={2} aria-hidden />
         Evidencia

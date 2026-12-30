@@ -530,6 +530,21 @@ las migraciones `20261230000000_validadores.sql` y
 `20261231000000_firma_validacion.sql` (ésta, antes de publicar el sitio: el
 build lee las columnas nuevas).
 
+## 15 · Medición de uso (PostHog)
+
+Cuenta visitas e intentos de donar (copiar alias, abrir Mercado Pago). Sin
+cookies, sin perfiles y sin grabar sesiones. Los eventos están en
+`lib/medicion.ts`.
+
+En **Settings → Variables and Secrets**, como variable común (no Secret),
+en *Production*:
+
+· `NEXT_PUBLIC_POSTHOG_KEY` — la clave del proyecto (`phc_…`). Es pública.
+· `NEXT_PUBLIC_POSTHOG_REGION` — sólo si el proyecto está en Europa (`eu`).
+
+Entra en el build: después de cargarla hay que volver a desplegar. Sin la
+clave el sitio anda igual y no mide.
+
 ## Probar el enrutado por dominio antes de desplegar
 
 `npm run dev` no ejecuta las Functions. Para probarlas hace falta el build

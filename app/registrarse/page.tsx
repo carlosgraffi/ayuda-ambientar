@@ -1,5 +1,6 @@
 "use client";
 
+import { medir } from "@/lib/medir";
 import { useEffect, useMemo, useState } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { brand } from "@/lib/brand";
@@ -247,6 +248,7 @@ function FormularioEntidad({ db, userId }: { db: SupabaseClient; userId: string 
       );
     }
 
+    medir("organizacion_registrada");
     setEstado("enviado");
   }
 

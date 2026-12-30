@@ -3,6 +3,7 @@ import { Bricolage_Grotesque } from "next/font/google";
 import { brand } from "@/lib/brand";
 import { DemoBanner } from "@/components/site/DemoBanner";
 import { SalirDeRedSocial } from "@/components/site/SalirDeRedSocial";
+import { Medicion } from "@/components/site/Medicion";
 import "./globals.css";
 
 /**
@@ -66,6 +67,7 @@ export default function RootLayout({
       <body>
         <SalirDeRedSocial />
         <DemoBanner />
+        <Medicion />
         {children}
       </body>
     </html>

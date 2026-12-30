@@ -185,7 +185,8 @@ export function InstancePage({ tenant }: { tenant: Tenant }) {
   return (
     // El tipo de desastre vive acá y no en <html>: es lo que permite que
     // un mismo deploy sirva una instancia de fuego y una de agua.
-    <div data-disaster={tenant.disasterType}>
+    // `data-campana` es de donde la medición saca la campaña (lib/medir.ts).
+    <div data-disaster={tenant.disasterType} data-campana={tenant.slug}>
       <TopBar lastReviewed={lastReviewed} />
 
       <main id="contenido">

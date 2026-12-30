@@ -29,6 +29,7 @@ import { EvidencePopover } from "./Evidence";
 import { getRail, primaryChannel } from "@/lib/rails";
 import { num } from "@/lib/format";
 import { track } from "@/lib/track";
+import { medir } from "@/lib/medir";
 import { enlaceAppAndroid, esAndroid, esIOS } from "@/lib/navegador";
 
 /**
@@ -151,7 +152,7 @@ export function OrgCard({
   async function copyAlias() {
     try {
       await navigator.clipboard.writeText(channel!.identifier);
-      track(tenantSlug, "copiar_alias", org.slug);
+      track(tenantSlug, "copiar_alias", org.slug, { canal: channel!.rail, como: "boton" });
       setCopied(true);
       onCopied("Alias copiado");
       setTimeout(() => setCopied(false), 2000);
@@ -166,7 +167,7 @@ export function OrgCard({
    * abre la web en vez de la app.
    */
   function abrirTransferencia() {
-    track(tenantSlug, "abrir_transferencia", org.slug);
+    track(tenantSlug, "abrir_transferencia", org.slug, { canal: channel!.rail });
     if (rail.sinCuenta) {
       onCopied(`En Mercado Pago, elegí «${channel!.identifier}».`);
       return;
@@ -175,7 +176,10 @@ export function OrgCard({
       void navigator.clipboard
         .writeText(channel!.identifier)
         .then(() => {
-          track(tenantSlug, "copiar_alias", org.slug);
+          track(tenantSlug, "copiar_alias", org.slug, {
+            canal: channel!.rail,
+            como: "al_transferir",
+          });
           onCopied("Alias copiado. Pegalo en Mercado Pago.");
         })
         .catch(() => {});
@@ -239,7 +243,12 @@ export function OrgCard({
       <div className="relative flex flex-wrap items-center gap-2">
         <VerificationBadge level={org.verificationLevel ?? 2} />
         <ValidatedBy by={org.validatedBy} />
-        <EvidencePopover items={org.evidence ?? []} />
+        <EvidencePopover
+          items={org.evidence ?? []}
+          alAbrir={() =>
+            medir("evidencia_abierta", { campana: tenantSlug, organizacion: org.slug })
+          }
+        />
         {org.endorsements && org.endorsements.length > 0 && (
           <a href={`/e/${org.slug}/`} className="text-sm">
             {org.endorsements.length}{" "}
@@ -393,7 +402,7 @@ export function OrgCard({
         <button
           type="button"
           onClick={() => {
-            track(tenantSlug, "compartir", org.slug);
+            track(tenantSlug, "compartir", org.slug, { canal: channel.rail });
             onShare(org);
           }}
           className="btn btn-secondary btn-lg w-full whitespace-nowrap"
