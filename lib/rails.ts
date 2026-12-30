@@ -24,6 +24,11 @@ export interface RailAction {
    */
   androidPackage?: string;
   /**
+   * Enlace propio de la app (`mercadopago://…`), para Android. Si falta,
+   * se le pasa a la app la dirección web.
+   */
+  appHref?: string;
+  /**
    * Color de marca de un tercero. Se reproduce exacto y no se restila: en
    * un botón de donación el reconocimiento es toda la función.
    */
@@ -66,6 +71,12 @@ const RAILS: Record<RailId, Rail> = {
         // viaja en el enlace: la tarjeta lo copia antes de abrir.
         href: "https://www.mercadopago.com.ar/money-transfer",
         androidPackage: "com.mercadopago.wallet",
+        // En Android la app no reconoce la dirección web y la devuelve a
+        // Chrome. Se usa el formato de sus propios enlaces cortos
+        // (mpago.li): abre la página adentro de la app, con la sesión.
+        appHref: `mercadopago://webview?url=${encodeURIComponent(
+          "https://www.mercadopago.com.ar/money-transfer",
+        )}`,
         brandClass: "btn-mercadopago",
         // El SVG es 1048×425 (relación ~2.47), así que a 28px de alto
         // ocupa unos 69px de ancho y el logotipo sigue siendo legible.

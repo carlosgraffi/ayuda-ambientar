@@ -51,12 +51,21 @@ export function enlacesAfuera(url: URL, ua: string): string[] {
 /**
  * Enlace a una app en Android: abre el paquete indicado y, si no está
  * instalado, el navegador sigue a la dirección web.
+ *
+ * `href` puede ser una dirección web o un enlace propio de la app
+ * (`mercadopago://…`). Con el propio, la app sabe adónde ir; con una
+ * dirección web que no reconoce, la app abre y la devuelve al navegador.
  */
-export function enlaceAppAndroid(href: string, paquete: string): string {
+export function enlaceAppAndroid(
+  href: string,
+  paquete: string,
+  siNoEsta: string = href,
+): string {
   const url = new URL(href);
+  const esquema = url.protocol.replace(":", "");
   const resto = `${url.host}${url.pathname}${url.search}`;
   return (
-    `intent://${resto}#Intent;scheme=https;package=${paquete};` +
-    `S.browser_fallback_url=${encodeURIComponent(href)};end`
+    `intent://${resto}#Intent;scheme=${esquema};package=${paquete};` +
+    `S.browser_fallback_url=${encodeURIComponent(siNoEsta)};end`
   );
 }

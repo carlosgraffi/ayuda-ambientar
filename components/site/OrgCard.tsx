@@ -29,7 +29,7 @@ import { EvidencePopover } from "./Evidence";
 import { getRail, primaryChannel } from "@/lib/rails";
 import { num } from "@/lib/format";
 import { track } from "@/lib/track";
-import { enlaceAppAndroid, esAndroid } from "@/lib/navegador";
+import { enlaceAppAndroid, esAndroid, esIOS } from "@/lib/navegador";
 
 /**
  * La tarjeta responde tres preguntas antes de pedir plata:
@@ -136,8 +136,10 @@ export function OrgCard({
   // Se resuelve después de montar: el HTML es estático y no sabe de
   // teléfonos.
   const [android, setAndroid] = useState(false);
+  const [iphone, setIphone] = useState(false);
   useEffect(() => {
     setAndroid(esAndroid(navigator.userAgent));
+    setIphone(esIOS(navigator.userAgent));
   }, []);
   const channel = primaryChannel(org.channels);
   if (!channel) return null;
@@ -186,7 +188,11 @@ export function OrgCard({
 
   const transferHref =
     deeplink?.href && android && deeplink.androidPackage
-      ? enlaceAppAndroid(deeplink.href, deeplink.androidPackage)
+      ? enlaceAppAndroid(
+          deeplink.appHref ?? deeplink.href,
+          deeplink.androidPackage,
+          deeplink.href,
+        )
       : deeplink?.href;
 
   return (
@@ -365,8 +371,9 @@ export function OrgCard({
         {deeplink && !closed && (
           <a
             href={transferHref}
-            // En Android el enlace pide la app y no hace falta pestaña.
-            target={android ? undefined : "_blank"}
+            // En el teléfono el enlace abre la app: una pestaña nueva
+            // sólo deja el navegador abierto en la web de Mercado Pago.
+            target={android || iphone ? undefined : "_blank"}
             rel="noopener noreferrer"
             className={`btn ${deeplink.brandClass} btn-lg w-full whitespace-nowrap`}
             onClick={abrirTransferencia}
