@@ -453,6 +453,9 @@ en el código no. `/tour` cuenta el viaje completo de una entidad y
 
 ## 13 · Seguridad: Turnstile y segundo factor
 
+> Si el sitio ya está andando, las secciones 1 a 4 no hacen falta: son para
+> armarlo desde cero. Esto se hace sobre el proyecto que ya existe.
+
 Todo esto está en el código, pero no protege nada hasta que se configura.
 El orden importa: si se despliega el código sin las claves, los formularios
 de reportes y de solicitudes rechazan todo (fallan cerrado, a propósito).
@@ -473,7 +476,10 @@ pública, y el secreto.
 **3. Supabase Auth** (Authentication → Attack Protection): prender
 *Enable Captcha protection*, proveedor Turnstile, pegar el mismo secreto.
 Desde ese momento crear una cuenta, pedir un enlace o entrar con contraseña
-exigen el desafío. Ahí mismo, *Prevent use of leaked passwords*.
+exigen el desafío. Hacelo DESPUÉS de publicar el sitio nuevo: el sitio
+viejo no manda el desafío y nadie podría entrar al panel. Aparte, en
+Authentication → Sign In / Providers → Email, *Prevent use of leaked
+passwords*.
 
 **4. Aplicar la migración** `20261229000000_endurecer.sql` (y las dos de
 septiembre si faltan). Recién después de que el sitio nuevo esté publicado:
