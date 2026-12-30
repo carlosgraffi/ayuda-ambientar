@@ -29,6 +29,13 @@ import { dirname } from "node:path";
  */
 const REGIONS = JSON.parse(await readFile("content/regions.json", "utf8"));
 
+/**
+ * Qué campañas muestran hoy el mapa de focos. Vacía = no se le pide nada a
+ * la NASA ni hace falta la clave: sin un incendio abierto, el build no
+ * depende de FIRMS. Para prenderlo se agrega la campaña acá ("patagonia").
+ */
+const ACTIVAS = JSON.parse(await readFile("content/focos-activos.json", "utf8"));
+
 const out = (slug) => `public/data/focos-${slug}.geojson`;
 
 const SOURCE = "VIIRS_SNPP_NRT";
@@ -38,8 +45,13 @@ const DAYS = 3;
 const MIN_CONFIDENCE = "n"; // n = nominal, h = high; se descarta 'l' (low)
 
 async function main() {
+  if (ACTIVAS.length === 0) {
+    console.log("focos: ninguna campaña con mapa de focos — no se consulta FIRMS");
+    return;
+  }
   const key = process.env.FIRMS_API_KEY;
   for (const [slug, bbox] of Object.entries(REGIONS)) {
+    if (!ACTIVAS.includes(slug)) continue;
     await fetchRegion(slug, bbox.join(","), key);
   }
 }

@@ -44,8 +44,10 @@ que no describan lo que pasó.
 npm install && npm run dev
 ```
 
-Sin más configuración usa el contenido versionado en `content/`. Para el
-mapa de focos hace falta una clave gratuita de
+Sin más configuración usa el contenido versionado en `content/`. El mapa
+de focos está apagado (`content/focos-activos.json` vacío) y el build no
+necesita ninguna clave. Para prenderlo en una campaña de incendios, se la
+agrega a esa lista y se pasa una clave gratuita de
 [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/api/area/):
 
 ```bash

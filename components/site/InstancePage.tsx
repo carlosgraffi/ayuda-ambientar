@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { brand } from "@/lib/brand";
 import {
+  FOCOS_ACTIVOS,
   REGION_BBOX,
   SITUACION,
   SITUATION_HEADING,
@@ -140,8 +141,12 @@ export function InstancePage({ tenant }: { tenant: Tenant }) {
           {/* Un mapa de focos ACTIVOS en una campaña cerrada mostraría el
               fuego de hoy junto a datos de otro año. Y una campaña sin
               recuadro en regions.json directamente no tiene mapa: mejor
-              ninguno que uno del lugar equivocado. */}
-          {!cerrada && REGION_BBOX[tenant.campaign] && (
+              ninguno que uno del lugar equivocado. Y sólo si la campaña
+              está en focos-activos.json: sin incendio abierto, no hay
+              mapa de focos ni pedido a la NASA. */}
+          {!cerrada &&
+            FOCOS_ACTIVOS.includes(tenant.campaign) &&
+            REGION_BBOX[tenant.campaign] && (
             <div className={hotspots.length ? "mb-10" : ""}>
               <FiresMapPanel
                 slug={tenant.campaign}

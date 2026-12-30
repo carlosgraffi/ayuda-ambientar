@@ -40,6 +40,11 @@ la documentación garantiza que el build las ve.
 
 ## 2 · La API key de NASA FIRMS
 
+> **Hoy no hace falta.** El mapa de focos está apagado: `content/focos-activos.json`
+> está vacío, así que el build no consulta a la NASA y no necesita la clave.
+> Este paso vuelve a valer el día que se abra una campaña de incendios y se
+> agregue ahí (por ejemplo `["patagonia"]`).
+
 La key de `FirmsMap.tsx` del repo viejo está publicada desde hace más de un
 año: **rotala** en <https://firms.modaps.eosdis.nasa.gov/api/area/> y usá
 la nueva. No va en el repo — se pasa como variable del build.

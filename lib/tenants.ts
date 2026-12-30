@@ -19,6 +19,7 @@ import {
 } from "@/content/litoral/places";
 import type { AffectedPlace, PlaceSource, ProvinceTotal } from "./types";
 import regions from "@/content/regions.json";
+import focosActivos from "@/content/focos-activos.json";
 
 /**
  * Registro de instancias.
@@ -235,6 +236,13 @@ export function enCurso(t: Tenant): boolean {
  * formato que las dos pueden leer.
  */
 export const REGION_BBOX = regions as Record<string, number[]>;
+
+/**
+ * Campañas que muestran el mapa de focos de NASA FIRMS. Es la misma lista
+ * que lee el script de descarga: vacía, ni se muestra el mapa ni el build
+ * consulta a la NASA.
+ */
+export const FOCOS_ACTIVOS = focosActivos as string[];
 
 /**
  * Las localidades afectadas, indexadas por campaña como el recuadro del
