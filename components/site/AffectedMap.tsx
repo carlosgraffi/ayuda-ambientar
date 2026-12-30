@@ -132,7 +132,7 @@ export function AffectedMap({ places }: { places: AffectedPlace[] }) {
         ref={contenedor}
         className="rounded-[var(--r-card)]"
         style={{
-          height: 460,
+          height: "clamp(260px, 45vh, 420px)",
           border: "1px solid var(--border-hairline)",
           zIndex: 0,
         }}

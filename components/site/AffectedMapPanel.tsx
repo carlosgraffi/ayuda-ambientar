@@ -11,7 +11,7 @@ const AffectedMap = dynamic(
     loading: () => (
       <div
         className="rounded-[var(--r-card)]"
-        style={{ height: 460, background: "var(--bg-sunken)" }}
+        style={{ height: "clamp(260px, 45vh, 420px)", background: "var(--bg-sunken)" }}
         aria-busy="true"
       />
     ),

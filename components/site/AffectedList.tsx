@@ -8,8 +8,8 @@ import { num } from "@/lib/format";
  * buscar con Ctrl+F y que indexa un buscador.
  *
  * Las provincias van de más a menos gente afuera de su casa, y arrancan
- * plegadas salvo la primera: son 27 localidades y en un teléfono la lista
- * entera empuja las organizaciones demasiado abajo.
+ * todas plegadas: son 27 localidades y en un teléfono la lista entera
+ * hace la página interminable.
  */
 
 function fecha(iso: string): string {
@@ -39,7 +39,7 @@ export function AffectedList({ situacion }: { situacion: Situacion }) {
       </div>
 
       <div className="flex flex-col">
-        {provincias.map((prov, i) => {
+        {provincias.map((prov) => {
           const suyas = places
             .filter((p) => p.province === prov.province)
             .sort(
@@ -49,7 +49,6 @@ export function AffectedList({ situacion }: { situacion: Situacion }) {
           return (
             <details
               key={prov.province}
-              open={i === 0}
               style={{ borderTop: "1px solid var(--border-hairline)" }}
             >
               <summary
