@@ -101,9 +101,13 @@ export function OrgList({
   }
 
   async function share(org: Organization) {
-    const alias = org.channels[0]?.identifier;
+    const canal = org.channels[0];
     const text = `${org.name} — ${org.description}${
-      alias ? ` Alias: ${alias}` : ""
+      !canal
+        ? ""
+        : canal.rail === "mp_donar"
+          ? " Se dona desde Mercado Pago."
+          : ` Alias: ${canal.identifier}`
     }`;
     const url = typeof window !== "undefined" ? window.location.href : "";
     if (navigator.share) {

@@ -22,7 +22,7 @@ interface Entidad {
   province: string | null;
   verification_level: 1 | 2;
   holder_name: string | null;
-  org_channels: { identifier: string }[];
+  org_channels: { rail: string; identifier: string }[];
   avales: unknown[];
 }
 
@@ -100,8 +100,14 @@ function Listado() {
               </div>
               {e.org_channels[0] && (
                 <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-                  Alias: <span className="alias">{e.org_channels[0].identifier}</span>
-                  {e.holder_name && ` · ${e.holder_name}`}
+                  {e.org_channels[0].rail === "mp_donar" ? (
+                    "Se dona desde Mercado Pago"
+                  ) : (
+                    <>
+                      Alias: <span className="alias">{e.org_channels[0].identifier}</span>
+                      {e.holder_name && ` · ${e.holder_name}`}
+                    </>
+                  )}
                 </p>
               )}
             </li>

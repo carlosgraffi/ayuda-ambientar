@@ -83,10 +83,14 @@ export default async function Page({ params }: Props) {
                   <p className="metric-label" style={{ fontSize: 10 }}>
                     {rail.identifierLabel}
                   </p>
-                  <p className="alias mt-1" style={{ fontSize: "1.15rem" }}>
+                  <p
+                    className={rail.sinCuenta ? "mt-1 font-medium" : "alias mt-1"}
+                    style={{ fontSize: "1.15rem" }}
+                  >
                     {channel.identifier}
                   </p>
                 </div>
+                {!rail.sinCuenta && (
                 <div className="text-right">
                   <p className="metric-label" style={{ fontSize: 10 }}>
                     Titular de la cuenta
@@ -105,6 +109,7 @@ export default async function Page({ params }: Props) {
                       : "Sin titular declarado"}
                   </p>
                 </div>
+                )}
               </div>
             </section>
           )}

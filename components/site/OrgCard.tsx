@@ -116,6 +116,10 @@ export function OrgCard({
    */
   function abrirTransferencia() {
     track(tenantSlug, "abrir_transferencia", org.slug);
+    if (rail.sinCuenta) {
+      onCopied(`En Mercado Pago, elegí «${channel!.identifier}».`);
+      return;
+    }
     try {
       void navigator.clipboard
         .writeText(channel!.identifier)
@@ -217,6 +221,7 @@ export function OrgCard({
 
       {/* Quién recibe la plata. Nunca se omite: si no está declarado, la
           tarjeta lo dice, que es más útil que dejar el hueco. */}
+      {!rail.sinCuenta && (
       <div
         className="flex items-end justify-between gap-4 rounded-[14px] px-4 py-3.5"
         style={{ background: "var(--surface-card-subtle)" }}
@@ -249,6 +254,7 @@ export function OrgCard({
           </p>
         </div>
       </div>
+      )}
 
       {/* El alias es lo que la gente efectivamente copia: mono, con cuerpo,
           y el botón de copiar al lado y no en otra fila. */}
@@ -263,9 +269,11 @@ export function OrgCard({
           {/* Sin `truncate`: el alias es exactamente lo que la persona va a
               copiar o tipear, y cortarlo con puntos suspensivos lo vuelve
               inservible en pantallas angostas. Envuelve. */}
-          <p className="alias mt-1">{channel.identifier}</p>
+          <p className={rail.sinCuenta ? "mt-1 font-medium" : "alias mt-1"}>
+            {channel.identifier}
+          </p>
         </div>
-        {!closed && (
+        {!closed && !rail.sinCuenta && (
           <button
             type="button"
             onClick={copyAlias}

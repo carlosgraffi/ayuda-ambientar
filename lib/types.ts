@@ -86,7 +86,7 @@ export type HolderStatus = "declarado" | "no_declarado" | "en_verificacion";
  * Modelarlo así —y no como "alias de MercadoPago"— es lo que deja lugar a
  * `nequi`, `bancolombia` o `pix` sin tocar la tarjeta.
  */
-export type RailId = "alias_ar" | "cbu_ar";
+export type RailId = "alias_ar" | "cbu_ar" | "mp_donar";
 
 export type OrgLinkKind =
   | "instagram"

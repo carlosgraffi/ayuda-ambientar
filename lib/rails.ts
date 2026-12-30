@@ -37,6 +37,11 @@ export interface Rail {
   countries: string[];
   /** Rótulo del identificador, tal como lo llama la gente en ese país. */
   identifierLabel: string;
+  /**
+   * El identificador no es una cuenta: no se copia ni tiene titular. Es
+   * el nombre con el que la organización figura en otro lado.
+   */
+  sinCuenta?: boolean;
   actions: (identifier: string) => RailAction[];
 }
 
@@ -64,6 +69,32 @@ const RAILS: Record<RailId, Rail> = {
         brandClass: "btn-mercadopago",
         // El SVG es 1048×425 (relación ~2.47), así que a 28px de alto
         // ocupa unos 69px de ancho y el logotipo sigue siendo legible.
+        brandLogo: {
+          src: "/mercadopago-handshake-white.svg",
+          alt: "Mercado Pago",
+          width: 69,
+          height: 28,
+        },
+      },
+    ],
+  },
+  /**
+   * La sección «Donar» de Mercado Pago. No hay alias: la plata va por la
+   * app y el identificador es el nombre con el que la organización figura
+   * ahí. El enlace corto es de Mercado Pago y abre la app en esa sección;
+   * no hay enlace que lleve directo a una organización.
+   */
+  mp_donar: {
+    id: "mp_donar",
+    countries: ["AR"],
+    identifierLabel: "En Mercado Pago, elegí",
+    sinCuenta: true,
+    actions: () => [
+      {
+        kind: "deeplink",
+        label: "Donar con",
+        href: "https://mpago.li/2RHZix4",
+        brandClass: "btn-mercadopago",
         brandLogo: {
           src: "/mercadopago-handshake-white.svg",
           alt: "Mercado Pago",
