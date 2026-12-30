@@ -2,15 +2,15 @@
 
 import { useState } from "react";
 import { Flag } from "lucide-react";
-import { getBrowserClient } from "@/lib/admin/browser";
+import { useTurnstile } from "./Turnstile";
 
 /**
  * Reportar una entidad. Cualquiera puede; lo revisa el moderador de la
  * región. Es la contracara pública de la verificación distribuida: si la
  * curaduría se descentraliza, la señal de alarma también.
  *
- * Escribe con la clave anónima: la política permite insertar y no leer,
- * igual que las solicitudes de instancia.
+ * El alta pasa por `/api/report`, que exige el desafío de Turnstile antes
+ * de escribir: la base ya no acepta reportes directos desde el navegador.
  */
 const MOTIVOS = [
   { id: "fraude", label: "Sospecho un fraude" },
@@ -21,33 +21,6 @@ const MOTIVOS = [
 
 export function ReportButton({ orgId, orgName }: { orgId: string; orgName: string }) {
   const [abierto, setAbierto] = useState(false);
-  const [motivo, setMotivo] = useState("datos_incorrectos");
-  const [detalle, setDetalle] = useState("");
-  const [contacto, setContacto] = useState("");
-  const [estado, setEstado] = useState<"inicial" | "enviando" | "enviado" | "error">("inicial");
-
-  async function enviar(e: React.FormEvent) {
-    e.preventDefault();
-    setEstado("enviando");
-    const db = await getBrowserClient();
-    if (!db) return setEstado("error");
-    const { error } = await db.from("reports").insert({
-      org_id: orgId,
-      reason: motivo,
-      detail: detalle,
-      reporter_contact: contacto || null,
-    });
-    setEstado(error ? "error" : "enviado");
-  }
-
-  if (estado === "enviado") {
-    return (
-      <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-        Gracias. El reporte llegó a la persona que modera esta región.
-      </p>
-    );
-  }
-
   if (!abierto) {
     return (
       <button
@@ -58,6 +31,54 @@ export function ReportButton({ orgId, orgName }: { orgId: string; orgName: strin
         <Flag size={14} strokeWidth={1.75} aria-hidden />
         Reportar esta entidad
       </button>
+    );
+  }
+  // El formulario es un componente aparte para que el desafío se cargue
+  // recién cuando alguien quiere reportar, no en cada visita al perfil.
+  return <Formulario orgId={orgId} orgName={orgName} onCerrar={() => setAbierto(false)} />;
+}
+
+function Formulario({
+  orgId,
+  orgName,
+  onCerrar,
+}: {
+  orgId: string;
+  orgName: string;
+  onCerrar: () => void;
+}) {
+  const desafio = useTurnstile("reportar");
+  const [motivo, setMotivo] = useState("datos_incorrectos");
+  const [detalle, setDetalle] = useState("");
+  const [contacto, setContacto] = useState("");
+  const [estado, setEstado] = useState<"inicial" | "enviando" | "enviado" | "error">("inicial");
+
+  async function enviar(e: React.FormEvent) {
+    e.preventDefault();
+    setEstado("enviando");
+    const ok = await fetch("/api/report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        org_id: orgId,
+        reason: motivo,
+        detail: detalle,
+        reporter_contact: contacto || null,
+        token: desafio.token,
+      }),
+    })
+      .then((r) => r.ok)
+      .catch(() => false);
+    // El token ya se gastó: para reintentar hace falta otro.
+    if (!ok) desafio.reiniciar();
+    setEstado(ok ? "enviado" : "error");
+  }
+
+  if (estado === "enviado") {
+    return (
+      <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+        Gracias. El reporte llegó a la persona que modera esta región.
+      </p>
     );
   }
 
@@ -97,11 +118,16 @@ export function ReportButton({ orgId, orgName }: { orgId: string; orgName: strin
           No se pudo enviar. Probá de nuevo en un rato.
         </p>
       )}
+      {desafio.widget}
       <div className="flex gap-2">
-        <button type="submit" className="btn btn-primary btn-sm" disabled={estado === "enviando"}>
+        <button
+          type="submit"
+          className="btn btn-primary btn-sm"
+          disabled={estado === "enviando" || desafio.pendiente}
+        >
           {estado === "enviando" ? "Enviando…" : "Enviar el reporte"}
         </button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAbierto(false)}>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onCerrar}>
           Cancelar
         </button>
       </div>

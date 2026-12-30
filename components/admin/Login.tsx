@@ -6,6 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { brand } from "@/lib/brand";
 import { CUENTAS_DEMO, demoPassword, esDemo } from "@/lib/demo";
 import { useEffect } from "react";
+import { useTurnstile } from "@/components/site/Turnstile";
 
 /**
  * Entrada al panel.
@@ -43,14 +44,25 @@ export function Login({ db }: { db: SupabaseClient }) {
     "inicial",
   );
   const [error, setError] = useState<string | null>(null);
+  // Con la protección contra bots de Supabase Auth prendida, pedir un
+  // enlace o probar una contraseña exige un desafío resuelto: es lo que
+  // frena tanto el relleno de contraseñas como el bombardeo de correos.
+  const desafio = useTurnstile("ingreso");
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     setEstado("enviando");
     setError(null);
+    const captchaToken = desafio.token ?? undefined;
+    // Un token sirve una vez: se pide otro para el intento siguiente.
+    desafio.reiniciar();
 
     if (modo === "clave") {
-      const { error } = await db.auth.signInWithPassword({ email, password });
+      const { error } = await db.auth.signInWithPassword({
+        email,
+        password,
+        options: { captchaToken },
+      });
       if (error) setError(error.message);
       // Con éxito no se hace nada: el cambio de sesión lo detecta el panel.
       setEstado("inicial");
@@ -59,7 +71,7 @@ export function Login({ db }: { db: SupabaseClient }) {
 
     const { error } = await db.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: `${window.location.origin}/admin/` },
+      options: { emailRedirectTo: `${window.location.origin}/admin/`, captchaToken },
     });
     if (error) {
       setError(error.message);
@@ -182,11 +194,13 @@ export function Login({ db }: { db: SupabaseClient }) {
         </p>
       )}
 
+      {desafio.widget}
+
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="submit"
           className="btn btn-primary btn-md"
-          disabled={estado === "enviando"}
+          disabled={estado === "enviando" || desafio.pendiente}
         >
           {modo === "enlace" && <Mail size={17} strokeWidth={1.75} aria-hidden />}
           {estado === "enviando"

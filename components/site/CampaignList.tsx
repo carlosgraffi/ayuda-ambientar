@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import type { Campaign } from "@/lib/types";
+import { safeUrl } from "@/lib/safe-url";
 
 /**
  * Antes: seis banners `border-l-4` en lima, naranja, rosa, azul, azul e
@@ -26,7 +27,7 @@ export function CampaignList({ campaigns }: { campaigns: Campaign[] }) {
             {c.description}
           </p>
           <a
-            href={c.url}
+            href={safeUrl(c.url)}
             target="_blank"
             rel="noopener noreferrer"
             className={`btn btn-md self-start ${

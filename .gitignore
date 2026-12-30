@@ -28,3 +28,4 @@ supabase/.branches/
 
 # Lo escribe scripts/write-public-config.mjs en cada build.
 public/config.json
+public/_headers

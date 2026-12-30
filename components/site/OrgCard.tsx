@@ -1,5 +1,6 @@
 "use client";
 
+import { safeUrl } from "@/lib/safe-url";
 import Image from "next/image";
 import { Copy, Check, Flame, Instagram, Newspaper, Mail, Share2 } from "lucide-react";
 import { useState } from "react";
@@ -37,9 +38,11 @@ const LINK_ICON = {
 function LinkButton({ link }: { link: OrgLink }) {
   const Icon = LINK_ICON[link.kind];
   const name = link.label ?? link.handle ?? link.url;
+  const href = safeUrl(link.url);
+  if (!href) return null;
   return (
     <a
-      href={link.url}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       className="btn btn-secondary btn-icon btn-lg"

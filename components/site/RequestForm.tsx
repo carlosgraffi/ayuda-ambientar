@@ -1,17 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { getBrowserClient } from "@/lib/admin/browser";
+import { useState } from "react";
 import { brand } from "@/lib/brand";
+import { useTurnstile } from "./Turnstile";
 
 /**
  * Pedir una instancia.
  *
- * Escribe directo en la base con la clave anónima: las políticas permiten
- * insertar sin autenticar y NO permiten leer. Cualquiera puede dejar una
- * solicitud; nadie puede ver las de los demás, que traen nombre y correo
- * de personas.
+ * El alta pasa por `/api/request-instance`, que exige el desafío de
+ * Turnstile antes de escribir. Cualquiera puede dejar una solicitud; nadie
+ * puede ver las de los demás, que traen nombre y correo de personas.
  *
  * La aprobación es siempre manual y el formulario lo dice. El autoservicio
  * abierto sería superficie de fraude, y acá la marca ES la confianza: si
@@ -36,8 +34,7 @@ const campo = {
 } as const;
 
 export function RequestForm() {
-  const [db, setDb] = useState<SupabaseClient | null>(null);
-  const [listo, setListo] = useState(false);
+  const desafio = useTurnstile("solicitar-instancia");
   const [estado, setEstado] = useState<"inicial" | "enviando" | "enviado">("inicial");
   const [error, setError] = useState<string | null>(null);
   const [f, setF] = useState({
@@ -48,25 +45,24 @@ export function RequestForm() {
     description: "",
   });
 
-  useEffect(() => {
-    getBrowserClient().then((c) => {
-      setDb(c);
-      setListo(true);
-    });
-  }, []);
-
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
-    if (!db) return;
     setEstado("enviando");
     setError(null);
-    const { error } = await db.from("instance_requests").insert(f);
-    if (error) {
-      setError(error.message);
-      setEstado("inicial");
-    } else {
-      setEstado("enviado");
-    }
+    const ok = await fetch("/api/request-instance", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...f, token: desafio.token }),
+    })
+      .then((r) => r.ok)
+      .catch(() => false);
+    if (ok) return setEstado("enviado");
+    // El token ya se gastó: para reintentar hace falta otro.
+    desafio.reiniciar();
+    setError(
+      `No se pudo enviar. Probá de nuevo, o escribinos a ${brand.contactEmail}.`,
+    );
+    setEstado("inicial");
   }
 
   if (estado === "enviado") {
@@ -80,24 +76,6 @@ export function RequestForm() {
           directamente a{" "}
           <a href={`mailto:${brand.contactEmail}`}>{brand.contactEmail}</a> y
           lo vemos antes.
-        </p>
-      </div>
-    );
-  }
-
-  /* Sin base configurada el formulario no puede prometer nada: se ofrece
-     el correo, que sí funciona siempre. */
-  if (listo && !db) {
-    return (
-      <div className="card flex flex-col gap-3">
-        <p className="eyebrow">Escribinos</p>
-        <p style={{ color: "var(--text-muted)" }}>
-          El formulario no está disponible en este despliegue. Contanos por
-          correo a{" "}
-          <a href={`mailto:${brand.contactEmail}?subject=Solicitar una instancia`}>
-            {brand.contactEmail}
-          </a>
-          : dónde es, qué pasó y quién está organizando la respuesta.
         </p>
       </div>
     );
@@ -175,10 +153,12 @@ export function RequestForm() {
         </p>
       )}
 
+      {desafio.widget}
+
       <button
         type="submit"
         className="btn btn-primary btn-md self-start"
-        disabled={estado === "enviando" || !db}
+        disabled={estado === "enviando" || desafio.pendiente}
       >
         {estado === "enviando" ? "Enviando…" : "Enviar la solicitud"}
       </button>

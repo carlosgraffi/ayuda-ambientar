@@ -8,6 +8,7 @@ import { PROVINCIAS } from "@/lib/provincias";
 import { ORG_TYPE_LABEL, type OrgType } from "@/lib/types";
 import { TopBar } from "@/components/site/TopBar";
 import { OrgPicker } from "@/components/admin/OrgPicker";
+import { useTurnstile } from "@/components/site/Turnstile";
 
 /**
  * Auto-registro de entidades: el fin del cuello de botella.
@@ -100,6 +101,9 @@ function Cuenta({ db }: { db: SupabaseClient }) {
   const [password, setPassword] = useState("");
   const [estado, setEstado] = useState<"inicial" | "enviando" | "confirmar">("inicial");
   const [error, setError] = useState<string | null>(null);
+  // Lo verifica Supabase Auth, no una función nuestra: con la protección
+  // contra bots prendida allá, sin este token no se crea ninguna cuenta.
+  const desafio = useTurnstile("registro");
 
   async function crear(e: React.FormEvent) {
     e.preventDefault();
@@ -108,15 +112,23 @@ function Cuenta({ db }: { db: SupabaseClient }) {
     const { data, error } = await db.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: `${window.location.origin}/registrarse/` },
+      options: {
+        emailRedirectTo: `${window.location.origin}/registrarse/`,
+        captchaToken: desafio.token ?? undefined,
+      },
     });
+    // El token se canjea una sola vez, salga como salga.
+    desafio.reiniciar();
     if (error) {
-      // La cuenta puede existir de antes: probar entrar directo.
-      const intento = await db.auth.signInWithPassword({ email, password });
-      if (intento.error) {
-        setError(error.message);
-        setEstado("inicial");
-      }
+      // La cuenta puede existir de antes. Entrar pide otro desafío, así
+      // que eso se hace desde el panel y no con un segundo intento a ciegas.
+      const yaExiste = /already|registered|exists/i.test(error.message);
+      setError(
+        yaExiste
+          ? "Ya hay una cuenta con ese correo. Entrá desde /admin y volvé a esta página."
+          : error.message,
+      );
+      setEstado("inicial");
       return;
     }
     if (!data.session) setEstado("confirmar");
@@ -154,8 +166,9 @@ function Cuenta({ db }: { db: SupabaseClient }) {
                autoComplete="new-password" />
       </label>
       {error && <p className="text-sm" style={{ color: "var(--danger)" }}>{error}</p>}
+      {desafio.widget}
       <button type="submit" className="btn btn-primary btn-md self-start"
-              disabled={estado === "enviando"}>
+              disabled={estado === "enviando" || desafio.pendiente}>
         {estado === "enviando" ? "Un momento…" : "Crear la cuenta"}
       </button>
     </form>

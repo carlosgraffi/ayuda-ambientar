@@ -12,6 +12,7 @@ import { ValidatorInbox } from "@/components/admin/ValidatorInbox";
 import { ModeratorPanel } from "@/components/admin/ModeratorPanel";
 import { InstanceWizard } from "@/components/admin/InstanceWizard";
 import { DemoTour } from "@/components/admin/DemoTour";
+import { PuertaSegundoFactor, Seguridad } from "@/components/admin/SegundoFactor";
 
 /**
  * El panel.
@@ -98,16 +99,19 @@ export default function AdminPage() {
   if (abierta)
     return (
       <Marco onSalir={() => db.auth.signOut()}>
-        <CampaignPanel
-          db={db}
-          campaign={abierta}
-          onBack={() => setAbierta(null)}
-        />
+        <PuertaSegundoFactor db={db}>
+          <CampaignPanel
+            db={db}
+            campaign={abierta}
+            onBack={() => setAbierta(null)}
+          />
+        </PuertaSegundoFactor>
       </Marco>
     );
 
   return (
     <Marco onSalir={() => db.auth.signOut()}>
+      <PuertaSegundoFactor db={db}>
       <div className="flex flex-col gap-10">
         {/* Cada bloque decide solo si aparece: el owner ve su entidad, la
             validadora sus pedidos, la moderadora su cola. La misma página,
@@ -165,7 +169,10 @@ export default function AdminPage() {
         </div>
 
         <RequestsInbox db={db} />
+
+        <Seguridad db={db} />
       </div>
+      </PuertaSegundoFactor>
     </Marco>
   );
 }

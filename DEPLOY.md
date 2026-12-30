@@ -446,6 +446,55 @@ seed. Que el login la muestre a cualquiera es el punto del demo; que esté
 en el código no. `/tour` cuenta el viaje completo de una entidad y
 `/demo-embed` muestra el widget incrustado en un diario simulado.
 
+## 13 · Seguridad: Turnstile y segundo factor
+
+Todo esto está en el código, pero no protege nada hasta que se configura.
+El orden importa: si se despliega el código sin las claves, los formularios
+de reportes y de solicitudes rechazan todo (fallan cerrado, a propósito).
+
+**1. Crear el widget de Turnstile.** Cloudflare → Turnstile → Add widget.
+Dominios: `ayuda.ambient.ar` (y `ayudapatagonia.ar` cuando se haga el
+switch). Modo *Managed*. Da dos valores: la clave del sitio, que es
+pública, y el secreto.
+
+**2. Variables en Cloudflare Pages** (Settings → Variables and Secrets):
+
+| Variable | Tipo | Valor |
+| --- | --- | --- |
+| `TURNSTILE_SITE_KEY` | texto | la clave del sitio |
+| `TURNSTILE_SECRET` | secreto | el secreto del widget |
+| `TURNSTILE_HOSTNAMES` | texto | `ayuda.ambient.ar` (separados por coma; sin `localhost`) |
+
+**3. Supabase Auth** (Authentication → Attack Protection): prender
+*Enable Captcha protection*, proveedor Turnstile, pegar el mismo secreto.
+Desde ese momento crear una cuenta, pedir un enlace o entrar con contraseña
+exigen el desafío. Ahí mismo, *Prevent use of leaked passwords*.
+
+**4. Aplicar la migración** `20261229000000_endurecer.sql` (y las dos de
+septiembre si faltan). Recién después de que el sitio nuevo esté publicado:
+la migración le quita a la clave anónima el permiso de insertar reportes y
+solicitudes, y el sitio viejo todavía los inserta así.
+
+**5. Segundo factor.** Cada persona del equipo entra a `/admin`, va a
+«Seguridad de tu cuenta» y lo activa con su app de códigos. Cuando todas lo
+tienen, alguien con rol de superadmin toca «Exigirlo al equipo». A partir
+de ahí, administrar, moderar o editar una campaña sin segundo factor no
+muestra ni deja tocar nada: lo decide la base, no la pantalla.
+
+Si alguien pierde el teléfono: en Supabase → Authentication → Users, abrir
+la cuenta y borrar el factor. Vuelve a activarlo al entrar.
+
+Lo que esto **no** cubre: `/api/track` sólo comprueba que el pedido venga
+del propio sitio, así que los contadores de clicks son aproximados; y a una
+cuenta de equipo que todavía no activó su segundo factor la sigue
+protegiendo sólo la contraseña.
+
+**Probar en local.** `.dev.vars` con las claves de prueba que publica
+Cloudflare (`TURNSTILE_SECRET=1x0000000000000000000000000000000AA`,
+`TURNSTILE_HOSTNAMES=localhost`) y `TURNSTILE_SITE_KEY=1x00000000000000000000AA`
+en el build. Con esas claves el desafío se dibuja y los rechazos se pueden
+probar; el envío completo no, porque no devuelven la acción.
+
 ## Probar el enrutado por dominio antes de desplegar
 
 `npm run dev` no ejecuta las Functions. Para probarlas hace falta el build

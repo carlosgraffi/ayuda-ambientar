@@ -259,14 +259,23 @@ begin
   assert n = 2, 'perder avales no baja un nivel 2: eso es decisión humana';
 end $$;
 
--- ═══ 9 · Reportes: cualquiera reporta, sólo el moderador regional lee ═
-set local role anon;
-set local request.jwt.claims = '{"role":"anon"}';
+-- ═══ 9 · Reportes: entran por el borde, sólo el moderador regional lee ═
+-- El alta la hace /api/report con la clave de servicio, después de un
+-- desafío. Directo con la clave anónima, no.
 insert into reports (org_id, reason, detail)
 values ('c0000000-0000-0000-0000-000000000001', 'datos_incorrectos',
         'El alias publicado no coincide con el de sus redes.');
+
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
 do $$
 begin
+  begin
+    insert into reports (org_id, reason, detail)
+    values ('c0000000-0000-0000-0000-000000000001', 'otro', 'Relleno.');
+    raise exception 'anon NO inserta reportes directo en la base';
+  exception when insufficient_privilege then null;
+  end;
   begin
     perform count(*) from reports;
     raise exception 'anon NO lee reportes';
@@ -306,6 +315,108 @@ begin
   select covered_at into c from org_needs
    where org_id = 'c0000000-0000-0000-0000-000000000001';
   assert c is not null, 'cubierto guarda cuándo, para el tachado de 72 hs';
+end $$;
+reset role;
+reset request.jwt.claims;
+
+-- ═══ 11 · Las funciones internas no se llaman desde afuera ══════════
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"d0000000-0000-0000-0000-000000000001","role":"authenticated"}';
+do $$
+begin
+  begin
+    perform recalcular_nivel('c0000000-0000-0000-0000-000000000001');
+    raise exception 'recalcular_nivel NO se llama a mano';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- ═══ 12 · Un enlace es http(s) o correo, nada más ═══════════════════
+-- El owner edita su entidad; lo que no puede es guardar código como enlace.
+do $$
+begin
+  begin
+    insert into org_links (org_id, kind, url)
+    values ('c0000000-0000-0000-0000-000000000001', 'web', 'javascript:alert(1)');
+    raise exception 'un enlace javascript: NO se guarda';
+  exception when check_violation then null;
+  end;
+end $$;
+insert into org_links (org_id, kind, url)
+values ('c0000000-0000-0000-0000-000000000001', 'web', 'https://ejemplo.org');
+reset role;
+reset request.jwt.claims;
+
+-- ═══ 13 · Segundo factor: con el interruptor prendido, el rol de ════
+-- ═══      equipo vale sólo en una sesión que lo pasó ═══════════════
+-- Apagado (como arranca), la moderadora de Chubut ve el reporte: lo probó
+-- la sección 9. Un moderador sin segundo factor NO puede prenderlo.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"e0000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal2"}';
+update seguridad set exigir_segundo_factor = true where id = 1;
+do $$
+declare v boolean;
+begin
+  select exigir_segundo_factor into v from seguridad where id = 1;
+  assert v = false, 'una moderadora no prende el interruptor: es del superadmin';
+end $$;
+reset role;
+reset request.jwt.claims;
+
+insert into super_admins (user_id) values ('a0000000-0000-0000-0000-000000000002');
+
+-- Superadmin con sesión de un solo factor: tampoco.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"a0000000-0000-0000-0000-000000000002","role":"authenticated","aal":"aal1"}';
+update seguridad set exigir_segundo_factor = true where id = 1;
+do $$
+declare v boolean;
+begin
+  select exigir_segundo_factor into v from seguridad where id = 1;
+  assert v = false, 'sin segundo factor propio no se le exige al resto';
+end $$;
+
+-- Superadmin con sesión fuerte: sí.
+set local request.jwt.claims = '{"sub":"a0000000-0000-0000-0000-000000000002","role":"authenticated","aal":"aal2"}';
+update seguridad set exigir_segundo_factor = true where id = 1;
+do $$
+declare v boolean;
+begin
+  select exigir_segundo_factor into v from seguridad where id = 1;
+  assert v = true, 'el superadmin con segundo factor prende el interruptor';
+end $$;
+
+-- Prendido: la misma moderadora, con un solo factor, deja de ver.
+set local request.jwt.claims = '{"sub":"e0000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1"}';
+do $$
+declare n int;
+begin
+  select count(*) into n from reports;
+  assert n = 0, 'con un solo factor la moderadora no ve reportes';
+  update organizations set verification_level = 2
+   where id = 'c0000000-0000-0000-0000-000000000001';
+  get diagnostics n = row_count;
+  assert n = 0, 'con un solo factor la moderadora no edita entidades';
+end $$;
+
+-- Con el segundo factor, vuelve a ver.
+set local request.jwt.claims = '{"sub":"e0000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal2"}';
+do $$
+declare n int;
+begin
+  select count(*) into n from reports;
+  assert n = 1, 'con segundo factor la moderadora ve el reporte';
+end $$;
+
+-- El owner no es equipo: sigue editando lo suyo sin segundo factor.
+set local request.jwt.claims = '{"sub":"d0000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1"}';
+do $$
+declare n int;
+begin
+  update organizations set description = 'Actualizada'
+   where id = 'c0000000-0000-0000-0000-000000000001';
+  get diagnostics n = row_count;
+  assert n = 1, 'el owner edita su entidad sin segundo factor';
 end $$;
 reset role;
 reset request.jwt.claims;

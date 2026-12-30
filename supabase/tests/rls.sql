@@ -188,17 +188,26 @@ begin
 end $$;
 
 -- ═══ 6 · Solicitudes de instancia ════════════════════════════════════
--- Traen nombre y correo de una persona: cualquiera puede DEJAR una, nadie
--- puede LEERLAS salvo quien administra la plataforma.
+-- Traen nombre y correo de una persona: nadie puede LEERLAS salvo quien
+-- administra la plataforma. Y el alta ya no es directa: pasa por
+-- /api/request-instance, que exige un desafío y escribe con la clave de
+-- servicio. La clave anónima sola no alcanza.
+insert into instance_requests (contact_name, contact_email, country_code,
+                               disaster_type, description)
+values ('Ana', 'ana@ejemplo.org', 'CO', 'fuego', 'Incendios en el Cauca.');
+
 set local role anon;
 
 do $$
 begin
-  insert into instance_requests (contact_name, contact_email, country_code,
-                                 disaster_type, description)
-  values ('Ana', 'ana@ejemplo.org', 'CO', 'fuego', 'Incendios en el Cauca.');
-exception
-  when others then raise exception 'anon SÍ debería poder dejar una solicitud: %', sqlerrm;
+  begin
+    insert into instance_requests (contact_name, contact_email, country_code,
+                                   disaster_type, description)
+    values ('Bot', 'bot@ejemplo.org', 'CO', 'fuego', 'Relleno.');
+    raise exception 'anon NO debería poder dejar una solicitud directo en la base';
+  exception
+    when insufficient_privilege then null;
+  end;
 end $$;
 
 do $$

@@ -36,6 +36,19 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     return new Response(null, { status: 204 });
   }
 
+  /**
+   * Sólo desde el propio sitio. Un navegador manda `Origin` en todo POST,
+   * así que esto corta el caso barato: otra página o un formulario ajeno
+   * inflando los números. No frena a quien arma el pedido a mano —eso
+   * pediría un desafío en cada click de "copiar alias", que es demasiado
+   * precio para un contador—, y por eso las métricas se leen como
+   * aproximadas.
+   */
+  const origen = request.headers.get("Origin");
+  if (!origen || new URL(origen).host !== new URL(request.url).host) {
+    return new Response(null, { status: 204 });
+  }
+
   let cuerpo: { tenant?: string; org?: string; kind?: string };
   try {
     cuerpo = await request.json();
@@ -43,7 +56,15 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     return new Response("json inválido", { status: 400 });
   }
 
-  if (!cuerpo.tenant || !cuerpo.kind || !TIPOS.includes(cuerpo.kind)) {
+  if (
+    typeof cuerpo.tenant !== "string" ||
+    cuerpo.tenant.length > 80 ||
+    (cuerpo.org !== undefined &&
+      (typeof cuerpo.org !== "string" || cuerpo.org.length > 120)) ||
+    !cuerpo.tenant ||
+    !cuerpo.kind ||
+    !TIPOS.includes(cuerpo.kind)
+  ) {
     return new Response("faltan datos", { status: 400 });
   }
 
