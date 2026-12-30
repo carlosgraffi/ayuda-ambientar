@@ -429,7 +429,7 @@ set local request.jwt.claims = '{"sub":"d0000000-0000-0000-0000-000000000001","r
 do $$
 begin
   begin
-    perform designar_validador('dueno@t.org', array['Formosa']);
+    perform designar_validador('dueno@t.org', array['Formosa'], 'Yo misma');
     raise exception 'una cuenta común NO designa validadores';
   exception when insufficient_privilege then null;
   end;
@@ -440,9 +440,9 @@ set local request.jwt.claims = '{"sub":"a0000000-0000-0000-0000-000000000002","r
 do $$
 declare r text; n int;
 begin
-  select designar_validador('nadie@t.org', array['Formosa']) into r;
+  select designar_validador('nadie@t.org', array['Formosa'], 'Nadie') into r;
   assert r = 'sin_cuenta', 'un correo sin cuenta devuelve sin_cuenta';
-  select designar_validador('  Dueno@T.org ', array['Formosa']) into r;
+  select designar_validador('  Dueno@T.org ', array['Formosa'], 'Defensa Civil de Formosa', 'https://instagram.com/defensacivilfsa') into r;
   assert r = 'ok', 'el superadmin designa por correo, sin importar mayúsculas';
   select count(*) into n from listar_validadores() where correo = 'dueno@t.org';
   assert n = 1, 'el superadmin ve a quién designó';
@@ -467,6 +467,21 @@ begin
    where id = 'c0000000-0000-0000-0000-0000000000f1';
   get diagnostics n = row_count;
   assert n = 1, 'la validadora aprueba lo que cargó en su provincia';
+
+  -- La aprobación queda firmada con su nombre público, no con lo que mande.
+  select count(*) into n from organizations
+   where id = 'c0000000-0000-0000-0000-0000000000f1'
+     and validated_by_name = 'Defensa Civil de Formosa'
+     and validated_by_url = 'https://instagram.com/defensacivilfsa'
+     and validated_at is not null;
+  assert n = 1, 'la organización aprobada lleva la firma pública de quien validó';
+
+  update organizations set validated_by_name = 'Presidencia de la Nación'
+   where id = 'c0000000-0000-0000-0000-0000000000f1';
+  select count(*) into n from organizations
+   where id = 'c0000000-0000-0000-0000-0000000000f1'
+     and validated_by_name = 'Defensa Civil de Formosa';
+  assert n = 1, 'la firma NO se reescribe a mano';
 
   -- Fuera de su provincia, no.
   begin

@@ -29,6 +29,9 @@ type FilaOrg = {
   urgent: boolean;
   verification_level: 0 | 1 | 2;
   is_validator: boolean;
+  validated_by_name: string | null;
+  validated_by_url: string | null;
+  validated_at: string | null;
   province: string | null;
   locality: string | null;
   org_channels: { rail: string; identifier: string; position: number }[];
@@ -64,6 +67,14 @@ function aOrganizacion(f: FilaOrg): Organization {
     urgent: f.urgent,
     verificationLevel: f.verification_level,
     isValidator: f.is_validator,
+    validatedBy:
+      f.verification_level === 2 && f.validated_by_name
+        ? {
+            name: f.validated_by_name,
+            url: f.validated_by_url ?? undefined,
+            date: f.validated_at ?? undefined,
+          }
+        : undefined,
     province: f.province ?? undefined,
     locality: f.locality ?? undefined,
     channels: [...f.org_channels]
@@ -96,7 +107,8 @@ function aOrganizacion(f: FilaOrg): Organization {
 /** Columnas de organización que piden las dos consultas. */
 const ORG_SELECT = `
   id, slug, name, type, description, holder_name, holder_status, urgent, status,
-  verification_level, is_validator, province, locality,
+  verification_level, is_validator, validated_by_name, validated_by_url,
+  validated_at, province, locality,
   org_channels ( rail, identifier, position ),
   org_links ( kind, url, handle, label ),
   org_needs ( kind, detail, recurring, active, urgency, quantity_note,

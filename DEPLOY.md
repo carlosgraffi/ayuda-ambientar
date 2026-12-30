@@ -520,8 +520,15 @@ personas de confianza (defensa civil, un municipio, Cáritas diocesana):
 Quien administra la plataforma puede hacer lo mismo en todo el país, y
 aprobar lo que llega por `/registrarse` con «Aprobar y publicar».
 
+Al dar acceso se escribe el **nombre público** de quien valida (institución
+o persona) y, si hay, una red o sitio para constatarlo. Lo que apruebe sale
+en el sitio como «Validada por…» con ese nombre y ese enlace; el correo no
+se muestra nunca. Lo que aprueba un superadmin sale como «ambient.ar».
+
 Cada alta y cada aprobación queda en `audit_log` con quién la hizo. Requiere
-la migración `20261230000000_validadores.sql`.
+las migraciones `20261230000000_validadores.sql` y
+`20261231000000_firma_validacion.sql` (ésta, antes de publicar el sitio: el
+build lee las columnas nuevas).
 
 ## Probar el enrutado por dominio antes de desplegar
 

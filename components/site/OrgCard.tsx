@@ -7,6 +7,7 @@ import { useState } from "react";
 import type { Organization, OrgLink } from "@/lib/types";
 import { ORG_TYPE_LABEL, URGENCY_LABEL } from "@/lib/types";
 import { VerificationBadge } from "./VerificationBadge";
+import { ValidatedBy } from "./ValidatedBy";
 import { getRail, primaryChannel } from "@/lib/rails";
 import { num } from "@/lib/format";
 import { track } from "@/lib/track";
@@ -137,6 +138,7 @@ export function OrgCard({
 
       <div className="flex flex-wrap items-center gap-2">
         <VerificationBadge level={org.verificationLevel ?? 2} />
+        <ValidatedBy by={org.validatedBy} />
         {org.endorsements && org.endorsements.length > 0 && (
           <a href={`/e/${org.slug}/`} className="text-sm">
             {org.endorsements.length}{" "}

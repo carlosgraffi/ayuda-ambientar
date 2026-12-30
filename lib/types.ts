@@ -159,6 +159,8 @@ export interface Organization {
   locality?: string;
   /** Avales activos, públicos en el perfil. */
   endorsements?: Endorsement[];
+  /** Quién la aprobó: nombre público y enlace para constatarlo. */
+  validatedBy?: { name: string; url?: string; date?: string };
 }
 
 /** Un foco o zona afectada. Reemplaza a las 7 cajas escritas en el JSX. */

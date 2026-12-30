@@ -254,6 +254,8 @@ interface Validador {
   user_id: string;
   correo: string;
   provincias: string[];
+  nombre_publico: string | null;
+  enlace: string | null;
 }
 
 export function Validadores({ db }: { db: SupabaseClient }) {
@@ -261,6 +263,8 @@ export function Validadores({ db }: { db: SupabaseClient }) {
   const [lista, setLista] = useState<Validador[]>([]);
   const [sugeridas, setSugeridas] = useState<string[]>([]);
   const [correo, setCorreo] = useState("");
+  const [nombre, setNombre] = useState("");
+  const [enlace, setEnlace] = useState("");
   const [elegidas, setElegidas] = useState<string[]>([]);
   const [aviso, setAviso] = useState<{ tono: "ok" | "error"; texto: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -291,11 +295,22 @@ export function Validadores({ db }: { db: SupabaseClient }) {
     if (!elegidas.length) {
       return setAviso({ tono: "error", texto: "Elegí al menos una provincia." });
     }
+    // Acepta «@usuario» de Instagram o una dirección con o sin https.
+    const crudo = enlace.trim();
+    const url = !crudo
+      ? null
+      : crudo.startsWith("@")
+        ? `https://instagram.com/${crudo.slice(1)}`
+        : /^https?:\/\//i.test(crudo)
+          ? crudo
+          : `https://${crudo}`;
     setOcupado(true);
     setAviso(null);
     const { data, error } = await db.rpc("designar_validador", {
       correo,
       provincias: elegidas,
+      nombre_publico: nombre,
+      enlace: url,
     });
     setOcupado(false);
     if (error) {
@@ -308,6 +323,8 @@ export function Validadores({ db }: { db: SupabaseClient }) {
     } else {
       setAviso({ tono: "ok", texto: `${correo} ya puede cargar y aprobar organizaciones.` });
       setCorreo("");
+      setNombre("");
+      setEnlace("");
       void cargar();
     }
   }
@@ -345,7 +362,11 @@ export function Validadores({ db }: { db: SupabaseClient }) {
                 style={{ padding: "12px 16px" }}>
               <span className="min-w-0">
                 <span className="block truncate" style={{ color: "var(--text-strong)" }}>
+                  {v.nombre_publico ?? "Sin nombre público"}
+                </span>
+                <span className="block truncate text-sm" style={{ color: "var(--text-muted)" }}>
                   {v.correo}
+                  {v.enlace && ` · ${v.enlace.replace(/^https?:\/\//, "")}`}
                 </span>
                 <span className="text-sm" style={{ color: "var(--text-muted)" }}>
                   {v.provincias.join(", ")}
@@ -366,6 +387,23 @@ export function Validadores({ db }: { db: SupabaseClient }) {
           <input type="email" required value={correo} style={campo}
                  onChange={(e) => setCorreo(e.target.value)} />
         </label>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="flex flex-col gap-2">
+            <span className="metric-label">Nombre público</span>
+            <input required minLength={2} maxLength={80} value={nombre} style={campo}
+                   placeholder="Defensa Civil de Formosa"
+                   onChange={(e) => setNombre(e.target.value)} />
+          </label>
+          <label className="flex flex-col gap-2">
+            <span className="metric-label">Red o sitio para constatar</span>
+            <input value={enlace} style={campo} placeholder="@usuario o https://"
+                   onChange={(e) => setEnlace(e.target.value)} />
+          </label>
+        </div>
+        <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+          Así va a figurar en el sitio: «Validada por…». Institución o persona;
+          el correo nunca se muestra.
+        </p>
         <fieldset className="flex flex-col gap-2">
           <legend className="metric-label">Provincias</legend>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">

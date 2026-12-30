@@ -7,6 +7,7 @@ import { getRail, primaryChannel } from "@/lib/rails";
 import { fullDate, relativeTime } from "@/lib/format";
 import { TopBar } from "@/components/site/TopBar";
 import { VerificationBadge } from "@/components/site/VerificationBadge";
+import { ValidatedBy } from "@/components/site/ValidatedBy";
 import { ReportButton } from "@/components/site/ReportButton";
 
 /**
@@ -65,6 +66,7 @@ export default async function Page({ params }: Props) {
             <h1 className="heading-1">{org.name}</h1>
             <div className="flex flex-wrap items-center gap-2">
               <VerificationBadge level={org.verificationLevel ?? 2} />
+              <ValidatedBy by={org.validatedBy} conFecha />
               {org.isValidator && (
                 <span className="badge badge-outline">Organización validadora</span>
               )}
