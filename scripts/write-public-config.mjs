@@ -66,14 +66,18 @@ try {
   // Una URL mal escrita ya rompe el panel; no hace falta romper el build.
 }
 const TURNSTILE = "https://challenges.cloudflare.com";
+// La medición de visitas de Cloudflare (Web Analytics): el script lo
+// inyecta Cloudflare en cada página y reporta a su propio dominio.
+const MEDICION_SCRIPT = "https://static.cloudflareinsights.com";
+const MEDICION_DESTINO = "https://cloudflareinsights.com";
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${TURNSTILE}`,
+  `script-src 'self' 'unsafe-inline' ${TURNSTILE} ${MEDICION_SCRIPT}`,
   "style-src 'self' 'unsafe-inline'",
   // Mosaicos del mapa, logos de organizaciones y el QR del segundo factor.
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self' ${TURNSTILE} ${supabaseOrigin}`.trim(),
+  `connect-src 'self' ${TURNSTILE} ${MEDICION_DESTINO} ${supabaseOrigin}`.trim(),
   `frame-src ${TURNSTILE}`,
   "object-src 'none'",
   "base-uri 'self'",
