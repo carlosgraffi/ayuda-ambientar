@@ -14,6 +14,7 @@ import { InstanceWizard } from "@/components/admin/InstanceWizard";
 import { DemoTour } from "@/components/admin/DemoTour";
 import { PuertaSegundoFactor, Seguridad } from "@/components/admin/SegundoFactor";
 import { Validadores } from "@/components/admin/Validadores";
+import { Evidencia } from "@/components/admin/Evidencia";
 
 /**
  * El panel.
@@ -168,6 +169,8 @@ export default function AdminPage() {
         )}
 
         </div>
+
+        <Evidencia db={db} />
 
         <Validadores db={db} />
 

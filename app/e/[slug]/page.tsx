@@ -4,6 +4,7 @@ import { brand } from "@/lib/brand";
 import { getEntities } from "@/lib/content";
 import { ORG_TYPE_LABEL, URGENCY_LABEL } from "@/lib/types";
 import { getRail, primaryChannel } from "@/lib/rails";
+import { EvidenceList } from "@/components/site/Evidence";
 import { fullDate, relativeTime } from "@/lib/format";
 import { TopBar } from "@/components/site/TopBar";
 import { VerificationBadge } from "@/components/site/VerificationBadge";
@@ -111,6 +112,13 @@ export default async function Page({ params }: Props) {
                 </div>
                 )}
               </div>
+            </section>
+          )}
+
+          {org.evidence && org.evidence.length > 0 && (
+            <section className="card flex flex-col gap-3">
+              <p className="eyebrow">Cómo se constató</p>
+              <EvidenceList items={org.evidence} />
             </section>
           )}
 

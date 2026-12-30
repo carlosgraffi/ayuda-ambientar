@@ -7,6 +7,7 @@ import { relativeTime } from "@/lib/format";
 import { ORG_TYPE_LABEL, type OrgType } from "@/lib/types";
 import { PROVINCIAS } from "@/lib/provincias";
 import { CargarOrganizacion, avisarPublicacion } from "./Validadores";
+import { EvidenciaDe } from "./Evidencia";
 
 /**
  * El panel de moderación regional.
@@ -332,6 +333,11 @@ function Revision({
             </div>
           );
         })}
+      </div>
+
+      <div className="card flex flex-col gap-3">
+        <p className="eyebrow">Evidencia</p>
+        <EvidenciaDe db={db} orgId={fila.id} />
       </div>
 
       {error && <p className="text-sm" style={{ color: "var(--danger)" }}>{error}</p>}

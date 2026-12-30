@@ -25,6 +25,7 @@ import type { Organization, OrgLink, OrgType } from "@/lib/types";
 import { ORG_TYPE_LABEL, URGENCY_LABEL } from "@/lib/types";
 import { VerificationBadge } from "./VerificationBadge";
 import { ValidatedBy } from "./ValidatedBy";
+import { EvidencePopover } from "./Evidence";
 import { getRail, primaryChannel } from "@/lib/rails";
 import { num } from "@/lib/format";
 import { track } from "@/lib/track";
@@ -190,7 +191,7 @@ export function OrgCard({
 
   return (
     <article
-      className="card flex flex-col gap-4"
+      className="card flex h-full flex-col gap-4"
       style={
         org.urgent
           ? { borderColor: "var(--accent-soft)" }
@@ -229,9 +230,10 @@ export function OrgCard({
         )}
       </header>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="relative flex flex-wrap items-center gap-2">
         <VerificationBadge level={org.verificationLevel ?? 2} />
         <ValidatedBy by={org.validatedBy} />
+        <EvidencePopover items={org.evidence ?? []} />
         {org.endorsements && org.endorsements.length > 0 && (
           <a href={`/e/${org.slug}/`} className="text-sm">
             {org.endorsements.length}{" "}

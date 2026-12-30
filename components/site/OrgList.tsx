@@ -251,7 +251,7 @@ export function OrgList({
           </button>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
           {visible.map((org) => (
             <div key={org.slug} id={`org-${org.slug}`} style={{ scrollMarginTop: 88 }}>
               <OrgCard

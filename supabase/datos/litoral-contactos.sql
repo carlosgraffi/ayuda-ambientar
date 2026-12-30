@@ -10,3 +10,13 @@ from (values
   ('mundo-aparte', 'web', 'https://visitamundoaparte.com.ar/', null)
 ) as v(slug, kind, url, handle)
 join organizations o on o.slug = v.slug;
+
+-- Evidencia de cada una (después de la migración de evidencia).
+insert into org_evidence (org_id, kind, url, label, added_by)
+select o.id, v.kind::evidence_kind, v.url, v.label, null
+from (values
+  ('fundacion-si', 'enlace', 'https://fundacionsi.org.ar/inundaciones-en-el-litoral-como-ayudar/', 'El alias figura en el sitio de Fundación Sí'),
+  ('fundacion-bomberos-de-argentina', 'enlace', 'https://www.lagaceta.com.ar/nota/1168926/sociedad/inundaciones-litoral-mercado-pago-activo-boton-donar-para-ayudar-damnificados.html', 'La Gaceta: está en «Donar» de Mercado Pago'),
+  ('mundo-aparte', 'enlace', 'https://www.lagaceta.com.ar/nota/1168926/sociedad/inundaciones-litoral-mercado-pago-activo-boton-donar-para-ayudar-damnificados.html', 'La Gaceta: está en «Donar» de Mercado Pago')
+) as v(slug, kind, url, label)
+join organizations o on o.slug = v.slug;

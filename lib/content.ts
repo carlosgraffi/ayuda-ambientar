@@ -36,6 +36,9 @@ type FilaOrg = {
   locality: string | null;
   org_channels: { rail: string; identifier: string; position: number }[];
   org_links: OrgLink[];
+  org_evidence:
+    | { kind: "enlace" | "imagen" | "contacto"; url: string | null; label: string; created_at: string }[]
+    | null;
   org_needs: {
     kind: OrgNeed["kind"];
     detail: string | null;
@@ -81,6 +84,9 @@ function aOrganizacion(f: FilaOrg): Organization {
       .sort((a, b) => a.position - b.position)
       .map((c) => ({ rail: c.rail as never, identifier: c.identifier })),
     links: f.org_links ?? [],
+    evidence: [...(f.org_evidence ?? [])]
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .map((e) => ({ kind: e.kind, url: e.url ?? undefined, label: e.label })),
     needs: (f.org_needs ?? []).map((n) => ({
       kind: n.kind,
       detail: n.detail ?? undefined,
@@ -111,6 +117,7 @@ const ORG_SELECT = `
   validated_at, province, locality,
   org_channels ( rail, identifier, position ),
   org_links ( kind, url, handle, label ),
+  org_evidence ( kind, url, label, created_at ),
   org_needs ( kind, detail, recurring, active, urgency, quantity_note,
               delivery_note, updated_at, covered_at,
               supply:supply_catalog ( name, unit ) ),

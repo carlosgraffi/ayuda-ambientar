@@ -116,6 +116,16 @@ export interface OrgChannel {
   holderOverride?: string;
 }
 
+/**
+ * Con qué se constató la organización: un enlace, una captura o el
+ * contacto de quien confirmó. Lo carga quien valida, no la organización.
+ */
+export interface OrgEvidence {
+  kind: "enlace" | "imagen" | "contacto";
+  url?: string;
+  label: string;
+}
+
 /** Formas de colaborar que no son plata. */
 export type NeedKind = "dinero" | "insumos" | "voluntariado" | "difusion";
 
@@ -146,6 +156,7 @@ export interface Organization {
   holderStatus: HolderStatus;
   channels: OrgChannel[];
   links: OrgLink[];
+  evidence?: OrgEvidence[];
   needs: OrgNeed[];
   /** Se muestra primero. En el repo viejo se llamaba `critical`. */
   urgent: boolean;
