@@ -20,7 +20,8 @@ import { ClosedNotice } from "./ClosedNotice";
 import { CampaignResultsPanel } from "./CampaignResultsPanel";
 import { RiskPanel } from "./RiskPanel";
 import { AffectedMapPanel } from "./AffectedMapPanel";
-import { AffectedList } from "./AffectedList";
+import { AffectedList, AffectedTotal } from "./AffectedList";
+import { SegunAncho } from "./SegunAncho";
 
 /**
  * La página de una instancia. La misma para todas: lo que cambia son los
@@ -77,10 +78,21 @@ export function InstancePage({ tenant }: { tenant: Tenant }) {
             </p>
           </div>
 
-          {situacion && (
+          {situacion && !donarPrimero && (
             <div className="flex flex-col gap-10">
               {!cerrada && <AffectedMapPanel places={situacion.places} />}
               <AffectedList situacion={situacion} />
+            </div>
+          )}
+          {/* Con las organizaciones arriba, el total y el mapa ya están en
+              el encabezado; acá queda el detalle. En el teléfono el mapa
+              vive acá, porque arriba no entra. */}
+          {situacion && donarPrimero && (
+            <div className="flex flex-col gap-10">
+              <SegunAncho cuando="angosto">
+                <AffectedMapPanel places={situacion.places} />
+              </SegunAncho>
+              <AffectedList situacion={situacion} sinTotal />
             </div>
           )}
 
@@ -216,17 +228,41 @@ export function InstancePage({ tenant }: { tenant: Tenant }) {
           ) : (
             /* Sin foto, héroe tipográfico. No se inventa una imagen de
                archivo para una catástrofe. */
-            <div className="pt-4 pb-2">
-              <p className="eyebrow">
-                {shortName} · {tenant.year} · chequeado a mano
-              </p>
-              <h1 className="display-2 mt-3 max-w-[18ch]">
-                <Headline text={headline} />
-              </h1>
+            /* Con organizaciones publicadas, el título y el total van a la
+               izquierda y el mapa a la derecha. En el teléfono queda sólo
+               el total: el mapa vive más abajo, con el detalle. */
+            <div
+              className={
+                donarPrimero && situacion
+                  ? "grid grid-cols-1 items-center gap-8 pt-4 pb-2 md:grid-cols-2"
+                  : "pt-4 pb-2"
+              }
+            >
+              <div className="flex flex-col items-start">
+                <p className="eyebrow">
+                  {shortName} · {tenant.year} · chequeado a mano
+                </p>
+                <h1 className="display-2 mt-3 max-w-[18ch]">
+                  <Headline text={headline} />
+                </h1>
+                {donarPrimero && situacion && (
+                  <>
+                    <div className="mt-6">
+                      <AffectedTotal situacion={situacion} />
+                    </div>
+                    <a href="#situacion" className="mt-4 text-sm">
+                      <span className="md:hidden">Ver el mapa y el detalle ↓</span>
+                      <span className="hidden md:inline">
+                        Ver el detalle por provincia ↓
+                      </span>
+                    </a>
+                  </>
+                )}
+              </div>
               {donarPrimero && situacion && (
-                <a href="#situacion" className="mt-4 inline-block text-sm">
-                  Ver el mapa de la situación ↓
-                </a>
+                <SegunAncho cuando="ancho">
+                  <AffectedMapPanel places={situacion.places} />
+                </SegunAncho>
               )}
             </div>
           )}

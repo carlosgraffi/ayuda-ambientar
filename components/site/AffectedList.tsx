@@ -18,25 +18,40 @@ function fecha(iso: string): string {
   return `${d} ${MES[m - 1]}`;
 }
 
-export function AffectedList({ situacion }: { situacion: Situacion }) {
-  const { places, totals, totalsSource } = situacion;
+/** El total, solo: es lo único de la situación que entra arriba de todo. */
+export function AffectedTotal({ situacion }: { situacion: Situacion }) {
+  const { totals, totalsSource } = situacion;
   const total = totals.reduce((s, t) => s + t.people, 0);
+  return (
+    <div className="metric metric-xl">
+      <p className="metric-label">Personas fuera de su casa</p>
+      <p className="metric-value">{num(total)}</p>
+      <p className="metric-sub">
+        evacuadas y autoevacuadas en {totals.length} provincias, al{" "}
+        {fecha(totalsSource.date)} ·{" "}
+        <a href={totalsSource.url} target="_blank" rel="noopener noreferrer">
+          {totalsSource.name}
+        </a>
+        . Es un parte parcial.
+      </p>
+    </div>
+  );
+}
+
+export function AffectedList({
+  situacion,
+  sinTotal = false,
+}: {
+  situacion: Situacion;
+  /** El total ya está en otro lado de la página. */
+  sinTotal?: boolean;
+}) {
+  const { places, totals } = situacion;
   const provincias = [...totals].sort((a, b) => b.people - a.people);
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="metric metric-xl">
-        <p className="metric-label">Personas fuera de su casa</p>
-        <p className="metric-value">{num(total)}</p>
-        <p className="metric-sub">
-          evacuadas y autoevacuadas en {totals.length} provincias, al{" "}
-          {fecha(totalsSource.date)} ·{" "}
-          <a href={totalsSource.url} target="_blank" rel="noopener noreferrer">
-            {totalsSource.name}
-          </a>
-          . Es un parte parcial.
-        </p>
-      </div>
+      {!sinTotal && <AffectedTotal situacion={situacion} />}
 
       <div className="flex flex-col">
         {provincias.map((prov) => {
