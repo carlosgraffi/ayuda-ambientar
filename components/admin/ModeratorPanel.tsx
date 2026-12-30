@@ -62,6 +62,10 @@ const CHECKS: { tipo: string; label: string; ayuda: string }[] = [
 
 export function ModeratorPanel({ db }: { db: SupabaseClient }) {
   const [provincias, setProvincias] = useState<string[] | null>(null);
+  // Quien administra la plataforma modera todo el país: la base ya se lo
+  // permite, y sin esto una campaña nueva en provincias sin moderadora
+  // asignada dejaba las entidades registradas en una cola que nadie veía.
+  const [todas, setTodas] = useState(false);
   const [cola, setCola] = useState<Fila[]>([]);
   const [reportes, setReportes] = useState<Reporte[]>([]);
   const [abierta, setAbierta] = useState<Fila | null>(null);
@@ -69,19 +73,23 @@ export function ModeratorPanel({ db }: { db: SupabaseClient }) {
   const cargar = useCallback(async () => {
     const { data: user } = await db.auth.getUser();
     if (!user.user) return;
-    const { data: regiones } = await db
-      .from("moderator_regions")
-      .select("province")
-      .eq("user_id", user.user.id);
+    const [{ data: regiones }, { data: sa }] = await Promise.all([
+      db.from("moderator_regions").select("province").eq("user_id", user.user.id),
+      db.from("super_admins").select("user_id").eq("user_id", user.user.id),
+    ]);
     const provs = (regiones ?? []).map((r) => r.province);
+    const esSuper = (sa ?? []).length > 0;
     setProvincias(provs);
-    if (!provs.length) return;
+    setTodas(esSuper);
+    if (!provs.length && !esSuper) return;
+
+    const pendientesQ = db
+      .from("organizations")
+      .select("id, slug, name, type, description, status, verification_level, province, locality, holder_name, contact_email, org_channels(rail, identifier), verification_checks(check_type, result, notes)")
+      .or("verification_level.eq.0,status.eq.en_revision");
 
     const [pendientes, reps] = await Promise.all([
-      db.from("organizations")
-        .select("id, slug, name, type, description, status, verification_level, province, locality, holder_name, contact_email, org_channels(rail, identifier), verification_checks(check_type, result, notes)")
-        .in("province", provs)
-        .or("verification_level.eq.0,status.eq.en_revision"),
+      esSuper ? pendientesQ : pendientesQ.in("province", provs),
       db.from("reports")
         .select("id, reason, detail, status, created_at, org:organizations(name, id)")
         .eq("status", "pendiente"),
@@ -94,7 +102,7 @@ export function ModeratorPanel({ db }: { db: SupabaseClient }) {
     void cargar();
   }, [cargar]);
 
-  if (!provincias?.length) return null;
+  if (!provincias?.length && !todas) return null;
 
   if (abierta)
     return (
@@ -111,14 +119,16 @@ export function ModeratorPanel({ db }: { db: SupabaseClient }) {
   return (
     <div className="flex flex-col gap-4" data-tour="moderacion">
       <div>
-        <p className="eyebrow">Moderación · {provincias.join(", ")}</p>
+        <p className="eyebrow">
+          Moderación · {todas ? "todo el país" : (provincias ?? []).join(", ")}
+        </p>
         <h2 className="heading-3 mt-2">Cola de verificación</h2>
       </div>
 
       {cola.length === 0 ? (
         <div className="card card-subtle">
           <p style={{ color: "var(--text-muted)" }}>
-            Nada pendiente en tu región. Las entidades nuevas van a aparecer acá.
+            Nada pendiente{todas ? "" : " en tu región"}. Las entidades nuevas van a aparecer acá.
           </p>
         </div>
       ) : (
