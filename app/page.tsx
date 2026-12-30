@@ -209,7 +209,30 @@ export default async function Page() {
 
         <section className="container section-tight">
           <div className="container-text flex flex-col gap-4">
-            <p className="eyebrow">Sobre esto</p>
+            <p className="eyebrow">Cómo funciona</p>
+            <ol
+              className="flex flex-col gap-2"
+              style={{ color: "var(--text-body)", paddingLeft: "1.2em", listStyle: "decimal" }}
+            >
+              <li>
+                <b>Una campaña es una catástrofe.</b> Una inundación, un
+                incendio: cada una tiene su página.
+              </li>
+              <li>
+                <b>Cada campaña reúne organizaciones</b> que están ayudando
+                en el lugar.
+              </li>
+              <li>
+                <b>Cada organización está verificada.</b> Ves quién la validó
+                y a nombre de quién está la cuenta.
+              </li>
+              <li>
+                <b>Donás directo.</b> Copiás el alias y transferís: la plata
+                no pasa por nosotros.
+              </li>
+            </ol>
+
+            <p className="eyebrow mt-6">Sobre esto</p>
             <h2 className="heading-2">
               No centralizamos donaciones. Centralizamos <b>a quién donar</b>.
             </h2>
@@ -223,7 +246,7 @@ export default async function Page() {
             </p>
             <p style={{ color: "var(--text-muted)" }}>
               Si estás organizando la respuesta a una catástrofe y te sirve
-              una instancia, <a href="/solicitar-instancia/">te la abrimos</a>.
+              una campaña, <a href="/solicitar-instancia/">te la abrimos</a>.
               Es 100% gratis: los costos de mantenimiento los cubren{" "}
               {brand.parentOrg.lab} y {brand.parentOrg.name}. Si querés
               contribuir a que este proyecto siga activo, podés hacerlo{" "}

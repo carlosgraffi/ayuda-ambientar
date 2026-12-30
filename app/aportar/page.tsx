@@ -14,7 +14,7 @@ import { CopyField } from "@/components/site/CopyField";
 export const metadata: Metadata = {
   title: "Aportar al proyecto",
   description:
-    "El registro y las instancias son gratis. Si querés contribuir a que el proyecto siga activo, podés aportar mensualmente o por única vez.",
+    "El registro y las campañas son gratis. Si querés contribuir a que el proyecto siga activo, podés aportar mensualmente o por única vez.",
   alternates: { canonical: `${brand.url}/aportar/` },
 };
 
@@ -34,7 +34,7 @@ export default function Page() {
           </div>
 
           <p className="lead">
-            Registrar una organización y pedir una instancia es 100% gratis:
+            Registrar una organización y pedir una campaña es 100% gratis:
             los costos de mantenimiento los cubren {brand.parentOrg.lab} y{" "}
             {brand.parentOrg.name}. Si querés sumar, todo aporte ayuda a
             sostener el servicio y el trabajo de verificación.

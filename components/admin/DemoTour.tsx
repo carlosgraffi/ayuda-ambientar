@@ -44,9 +44,9 @@ const PASOS: Record<string, { title: string; description: string }> = {
       "Tipo de desastre (fija paleta e insumos sugeridos), zona, y las entidades ya verificadas se activan en un paso. Menos de cinco minutos.",
   },
   solicitudes: {
-    title: "Solicitudes de instancia",
+    title: "Pedidos de campaña",
     description:
-      "Pedidos de otras regiones para abrir su propia instancia. La aprobación es siempre manual: acá la marca es la confianza.",
+      "Pedidos de otras regiones para abrir su propia campaña. La aprobación es siempre manual: acá la marca es la confianza.",
   },
 };
 

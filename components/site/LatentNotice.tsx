@@ -41,10 +41,10 @@ const OPCIONES: {
   },
   {
     icono: Send,
-    titulo: "Pedí una instancia",
+    titulo: "Pedí una campaña",
     texto:
-      "Si estás organizando la respuesta a una catástrofe en otro lugar, abrimos una instancia con tus organizaciones. El código es abierto y también podés desplegarlo por tu cuenta.",
-    accion: { texto: "Solicitar una instancia", href: "/solicitar-instancia/" },
+      "Si estás organizando la respuesta a una catástrofe en otro lugar, abrimos una campaña con tus organizaciones. El código es abierto y también podés desplegarlo por tu cuenta.",
+    accion: { texto: "Pedir una campaña", href: "/solicitar-instancia/" },
   },
 ];
 
@@ -117,7 +117,7 @@ export function LatentNotice() {
 
       {/* La duda que frena a una organización chica es cuánto sale. */}
       <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-        Registrar una organización y pedir una instancia es 100% gratis: los
+        Registrar una organización y pedir una campaña es 100% gratis: los
         costos de mantenimiento los cubren{" "}
         <a href={brand.parentOrg.labUrl} target="_blank" rel="noopener noreferrer">
           {brand.parentOrg.lab}

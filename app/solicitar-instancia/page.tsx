@@ -4,9 +4,9 @@ import { TopBar } from "@/components/site/TopBar";
 import { RequestForm } from "@/components/site/RequestForm";
 
 export const metadata: Metadata = {
-  title: "Solicitar una instancia",
+  title: "Pedir una campaña",
   description:
-    "Si estás organizando la respuesta a una catástrofe, abrimos una instancia con tus organizaciones.",
+    "Si estás organizando la respuesta a una catástrofe, abrimos una campaña con tus organizaciones.",
   alternates: { canonical: `${brand.url}/solicitar-instancia/` },
 };
 
@@ -19,7 +19,7 @@ export default function Page() {
           <div>
             <p className="eyebrow">Replicar esto</p>
             <h1 className="display-2 mt-3">
-              Abrimos una instancia para tu <b>catástrofe</b>
+              Abrimos una campaña para tu <b>catástrofe</b>
             </h1>
           </div>
 

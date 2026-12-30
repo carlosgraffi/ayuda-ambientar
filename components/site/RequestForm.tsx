@@ -165,7 +165,7 @@ export function RequestForm() {
 
       <p className="text-sm" style={{ color: "var(--text-muted)" }}>
         Las miramos una por una antes de abrir nada. No es burocracia: una
-        instancia publica alias de transferencia con este diseño detrás, y
+        campaña publica alias de transferencia con este diseño detrás, y
         si alguien la usa para estafar, el daño no es sólo suyo.
       </p>
     </form>

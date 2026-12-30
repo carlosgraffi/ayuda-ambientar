@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { relativeTime } from "@/lib/format";
 
 /**
- * Solicitudes de instancia.
+ * Pedidos de campaña.
  *
  * Sólo la ve quien administra la plataforma: cada fila trae el nombre y el
  * correo de una persona, y las políticas lo garantizan.
@@ -78,7 +78,7 @@ export function RequestsInbox({ db }: { db: SupabaseClient }) {
       <div>
         <p className="eyebrow">Administración de la plataforma</p>
         <div className="mt-2 flex items-baseline gap-3">
-          <h2 className="heading-3">Solicitudes de instancia</h2>
+          <h2 className="heading-3">Pedidos de campaña</h2>
           {pendientes > 0 && (
             <span className="badge badge-accent">
               {pendientes} sin responder
@@ -90,7 +90,7 @@ export function RequestsInbox({ db }: { db: SupabaseClient }) {
       {filas !== null && filas.length === 0 && (
         <div className="card card-subtle">
           <p style={{ color: "var(--text-muted)" }}>
-            Todavía no hay solicitudes. Cuando alguien pida una instancia
+            Todavía no hay solicitudes. Cuando alguien pida una campaña
             desde <a href="/solicitar-instancia/">/solicitar-instancia</a>, va
             a aparecer acá.
           </p>

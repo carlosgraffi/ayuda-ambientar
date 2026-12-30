@@ -85,7 +85,7 @@ export function InstanceWizard({ db, onCreated }: { db: SupabaseClient; onCreate
     return (
       <div data-tour="wizard">
         <button className="btn btn-secondary btn-sm" onClick={() => setAbierto(true)}>
-          Abrir una instancia nueva
+          Abrir una campaña nueva
         </button>
       </div>
     );
@@ -150,7 +150,7 @@ export function InstanceWizard({ db, onCreated }: { db: SupabaseClient; onCreate
   if (estado === "creado")
     return (
       <div className="card flex flex-col gap-2">
-        <p className="eyebrow">Instancia creada</p>
+        <p className="eyebrow">Campaña creada</p>
         <p style={{ color: "var(--text-muted)" }}>
           <b style={{ color: "var(--text-strong)" }}>{slug}</b> está en la base
           con sus entidades activadas. Falta <b>publicar los cambios</b> para
@@ -162,7 +162,7 @@ export function InstanceWizard({ db, onCreated }: { db: SupabaseClient; onCreate
   return (
     <div className="card flex flex-col gap-4" data-tour="wizard">
       <div className="flex items-start justify-between">
-        <p className="eyebrow">Instancia nueva</p>
+        <p className="eyebrow">Campaña nueva</p>
         <button className="btn btn-ghost btn-sm" onClick={() => setAbierto(false)}>Cerrar</button>
       </div>
 
