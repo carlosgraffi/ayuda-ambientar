@@ -13,6 +13,7 @@ import { ModeratorPanel } from "@/components/admin/ModeratorPanel";
 import { InstanceWizard } from "@/components/admin/InstanceWizard";
 import { DemoTour } from "@/components/admin/DemoTour";
 import { PuertaSegundoFactor, Seguridad } from "@/components/admin/SegundoFactor";
+import { Validadores } from "@/components/admin/Validadores";
 
 /**
  * El panel.
@@ -167,6 +168,8 @@ export default function AdminPage() {
         )}
 
         </div>
+
+        <Validadores db={db} />
 
         <RequestsInbox db={db} />
 

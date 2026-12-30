@@ -506,6 +506,23 @@ Cloudflare (`TURNSTILE_SECRET=1x0000000000000000000000000000000AA`,
 en el build. Con esas claves el desafío se dibuja y los rechazos se pueden
 probar; el envío completo no, porque no devuelven la acción.
 
+## 14 · Validadores: el atajo de emergencia
+
+Cuando la red de avales todavía no existe en una región, se le da el rol a
+personas de confianza (defensa civil, un municipio, Cáritas diocesana):
+
+1. La persona entra una vez a `/admin` con su correo, para que exista su cuenta.
+2. Un superadmin va a «Validadores» en `/admin`, escribe ese correo y elige
+   las provincias.
+3. Desde ahí esa persona ve «Cargar una organización» en su panel: la carga
+   y, si ya chequeó alias y titular, la publica en el mismo paso.
+
+Quien administra la plataforma puede hacer lo mismo en todo el país, y
+aprobar lo que llega por `/registrarse` con «Aprobar y publicar».
+
+Cada alta y cada aprobación queda en `audit_log` con quién la hizo. Requiere
+la migración `20261230000000_validadores.sql`.
+
 ## Probar el enrutado por dominio antes de desplegar
 
 `npm run dev` no ejecuta las Functions. Para probarlas hace falta el build

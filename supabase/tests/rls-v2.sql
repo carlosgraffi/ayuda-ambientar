@@ -421,6 +421,99 @@ end $$;
 reset role;
 reset request.jwt.claims;
 
+-- ═══ 14 · Validadores por correo: el atajo de emergencia ═══════════
+-- (El interruptor del segundo factor quedó prendido en la sección 13.)
+-- Una cuenta común no se designa a sí misma.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"d0000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal2"}';
+do $$
+begin
+  begin
+    perform designar_validador('dueno@t.org', array['Formosa']);
+    raise exception 'una cuenta común NO designa validadores';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- El superadmin sí, por correo. Un correo sin cuenta no rompe: avisa.
+set local request.jwt.claims = '{"sub":"a0000000-0000-0000-0000-000000000002","role":"authenticated","aal":"aal2"}';
+do $$
+declare r text; n int;
+begin
+  select designar_validador('nadie@t.org', array['Formosa']) into r;
+  assert r = 'sin_cuenta', 'un correo sin cuenta devuelve sin_cuenta';
+  select designar_validador('  Dueno@T.org ', array['Formosa']) into r;
+  assert r = 'ok', 'el superadmin designa por correo, sin importar mayúsculas';
+  select count(*) into n from listar_validadores() where correo = 'dueno@t.org';
+  assert n = 1, 'el superadmin ve a quién designó';
+end $$;
+
+-- La validadora de Formosa carga una entidad de Formosa y la aprueba.
+set local request.jwt.claims = '{"sub":"d0000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal2"}';
+do $$
+declare n int;
+begin
+  select count(*) into n from listar_validadores();
+  assert n = 0, 'la lista de validadores es sólo para el superadmin';
+
+  -- Con RETURNING, como lo hace el panel: el alta exige además poder
+  -- leer la fila recién creada.
+  insert into organizations (id, slug, name, type, description, holder_status, status, province)
+  values ('c0000000-0000-0000-0000-0000000000f1', 'caritas-formosa-prueba',
+          'Cáritas Formosa', 'ong', 'X', 'no_declarado', 'en_revision', 'Formosa')
+  returning 1 into n;
+
+  update organizations set verification_level = 2, status = 'verificada'
+   where id = 'c0000000-0000-0000-0000-0000000000f1';
+  get diagnostics n = row_count;
+  assert n = 1, 'la validadora aprueba lo que cargó en su provincia';
+
+  -- Fuera de su provincia, no.
+  begin
+    insert into organizations (slug, name, type, description, holder_status, status, province)
+    values ('ajena-salta', 'Ajena', 'ong', 'X', 'no_declarado', 'en_revision', 'Salta');
+    raise exception 'una validadora NO carga entidades de otra provincia';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- Y no puede cargarla ya aprobada de un solo golpe.
+  begin
+    insert into organizations (slug, name, type, description, holder_status, status, province, verification_level)
+    values ('directa', 'Directa', 'ong', 'X', 'no_declarado', 'verificada', 'Formosa', 2);
+    raise exception 'el alta NO entra ya aprobada: son dos pasos, los dos registrados';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- Quitarle el rol la deja sin poder.
+set local request.jwt.claims = '{"sub":"a0000000-0000-0000-0000-000000000002","role":"authenticated","aal":"aal2"}';
+select quitar_validador('d0000000-0000-0000-0000-000000000001');
+set local request.jwt.claims = '{"sub":"d0000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal2"}';
+do $$
+begin
+  begin
+    insert into organizations (slug, name, type, description, holder_status, status, province)
+    values ('despues', 'Después', 'ong', 'X', 'no_declarado', 'en_revision', 'Formosa');
+    raise exception 'sin el rol, ya no carga';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+reset request.jwt.claims;
+
+-- El registro no lo lee la validadora: se comprueba desde adentro.
+do $$
+declare n int;
+begin
+  select count(*) into n from audit_log
+   where entity_id = 'c0000000-0000-0000-0000-0000000000f1'
+     and actor = 'd0000000-0000-0000-0000-000000000001'
+     and action = 'cambio_confianza';
+  assert n = 1, 'la aprobación queda registrada a nombre de quien la dio';
+  select count(*) into n from audit_log where action = 'designar_validador';
+  assert n = 1, 'designar un validador también queda registrado';
+end $$;
+
 select 'Todas las pruebas v2 pasaron' as resultado;
 
 rollback;

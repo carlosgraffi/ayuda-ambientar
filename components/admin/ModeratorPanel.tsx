@@ -5,6 +5,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { AlertTriangle } from "lucide-react";
 import { relativeTime } from "@/lib/format";
 import { ORG_TYPE_LABEL, type OrgType } from "@/lib/types";
+import { PROVINCIAS } from "@/lib/provincias";
+import { CargarOrganizacion, avisarPublicacion } from "./Validadores";
 
 /**
  * El panel de moderación regional.
@@ -125,6 +127,12 @@ export function ModeratorPanel({ db }: { db: SupabaseClient }) {
         <h2 className="heading-3 mt-2">Cola de verificación</h2>
       </div>
 
+      <CargarOrganizacion
+        db={db}
+        provincias={todas ? PROVINCIAS : (provincias ?? [])}
+        onDone={() => void cargar()}
+      />
+
       {cola.length === 0 ? (
         <div className="card card-subtle">
           <p style={{ color: "var(--text-muted)" }}>
@@ -233,7 +241,11 @@ function Revision({
       .eq("id", fila.id)
       .select("id");
     if (error || !data?.length) setError(error?.message ?? "No se pudo actualizar.");
-    else onBack();
+    else {
+      // Aprobar no alcanza para que se vea: el sitio se reconstruye.
+      void avisarPublicacion(db);
+      onBack();
+    }
   }
 
   async function pedirMasInfo() {
@@ -327,11 +339,11 @@ function Revision({
       <div className="card flex flex-col gap-3">
         <p className="eyebrow">Decisión</p>
         <button className="btn btn-primary btn-md self-start" onClick={subirANivel2}>
-          Verificación completa (nivel 2)
+          Aprobar y publicar
         </button>
         <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-          Publica con badge verde. Exige titularidad confirmada más registro o
-          avales — lo que acabás de chequear arriba queda como constancia.
+          Publica como verificada, sin esperar avales. Hacelo cuando chequeaste
+          el alias y el titular: queda registrado que la aprobaste vos.
         </p>
         <textarea
           rows={2}
