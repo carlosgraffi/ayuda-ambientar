@@ -2,9 +2,26 @@
 
 import { safeUrl } from "@/lib/safe-url";
 import Image from "next/image";
-import { Copy, Check, Flame, Instagram, Newspaper, Mail, Share2 } from "lucide-react";
+import {
+  Copy,
+  Check,
+  Flame,
+  Globe,
+  HandHeart,
+  HeartHandshake,
+  House,
+  Instagram,
+  Landmark,
+  Mail,
+  Network,
+  Newspaper,
+  Share2,
+  Shield,
+  Users,
+  Utensils,
+} from "lucide-react";
 import { useEffect, useState } from "react";
-import type { Organization, OrgLink } from "@/lib/types";
+import type { Organization, OrgLink, OrgType } from "@/lib/types";
 import { ORG_TYPE_LABEL, URGENCY_LABEL } from "@/lib/types";
 import { VerificationBadge } from "./VerificationBadge";
 import { ValidatedBy } from "./ValidatedBy";
@@ -30,16 +47,48 @@ import { enlaceAppAndroid, esAndroid } from "@/lib/navegador";
 
 const LINK_ICON = {
   instagram: Instagram,
-  facebook: Instagram,
-  web: Newspaper,
+  facebook: Globe,
+  web: Globe,
   prensa: Newspaper,
   whatsapp: Share2,
   email: Mail,
 } as const;
 
-function LinkButton({ link }: { link: OrgLink }) {
+/** Un ícono por tipo, para reconocer la tarjeta de un vistazo. */
+const TYPE_ICON: Record<OrgType, typeof Flame> = {
+  bomberos: Flame,
+  brigada: Shield,
+  viandas: Utensils,
+  familias: House,
+  comunidad: Users,
+  ong: HeartHandshake,
+  municipio: Landmark,
+  red_informal: Network,
+  otro: HandHeart,
+};
+
+/** Lo que se lee del enlace: el usuario de Instagram o el dominio. */
+function textoEnlace(link: OrgLink): string {
+  if (link.kind === "instagram") {
+    const usuario =
+      link.handle ?? link.url.replace(/\/+$/, "").split("/").pop() ?? "";
+    return `@${usuario.replace(/^@/, "")}`;
+  }
+  if (link.kind === "prensa") return link.label ?? "Nota de prensa";
+  if (link.kind === "email") return link.url.replace(/^mailto:/, "");
+  try {
+    return new URL(link.url).hostname.replace(/^www\./, "");
+  } catch {
+    return link.label ?? "Sitio";
+  }
+}
+
+/**
+ * El contacto va con texto, no sólo con ícono: es donde la gente chequea
+ * que la organización existe antes de mandar plata.
+ */
+function Contacto({ link }: { link: OrgLink }) {
   const Icon = LINK_ICON[link.kind];
-  const name = link.label ?? link.handle ?? link.url;
   const href = safeUrl(link.url);
   if (!href) return null;
   return (
@@ -47,11 +96,10 @@ function LinkButton({ link }: { link: OrgLink }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="btn btn-secondary btn-icon btn-lg"
-      title={name}
-      aria-label={`${link.kind === "instagram" ? "Instagram" : link.kind === "email" ? "Correo" : "Enlace"}: ${name}`}
+      className="inline-flex min-w-0 items-center gap-1.5 text-sm"
     >
-      <Icon size={18} strokeWidth={1.75} aria-hidden />
+      <Icon size={15} strokeWidth={1.75} aria-hidden className="shrink-0" />
+      <span className="truncate">{textoEnlace(link)}</span>
     </a>
   );
 }
@@ -133,6 +181,8 @@ export function OrgCard({
     }
   }
 
+  const TypeIcon = TYPE_ICON[org.type] ?? HandHeart;
+
   const transferHref =
     deeplink?.href && android && deeplink.androidPackage
       ? enlaceAppAndroid(deeplink.href, deeplink.androidPackage)
@@ -147,8 +197,15 @@ export function OrgCard({
           : undefined
       }
     >
-      <header className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+      <header className="flex items-start gap-3">
+        <span
+          aria-hidden
+          className="flex size-10 shrink-0 items-center justify-center rounded-[12px]"
+          style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
+        >
+          <TypeIcon size={20} strokeWidth={1.75} />
+        </span>
+        <div className="min-w-0 grow">
           <p className="eyebrow" style={{ color: "var(--text-faint)" }}>
             {ORG_TYPE_LABEL[org.type]}
             {org.locality && ` · ${org.locality}`}
@@ -218,6 +275,17 @@ export function OrgCard({
       <p className="grow" style={{ color: "var(--text-muted)" }}>
         {org.description}
       </p>
+
+      {org.links.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <span className="metric-label" style={{ fontSize: 10 }}>
+            Chequeá en
+          </span>
+          {org.links.slice(0, 3).map((link) => (
+            <Contacto key={link.url} link={link} />
+          ))}
+        </div>
+      )}
 
       {/* Quién recibe la plata. Nunca se omite: si no está declarado, la
           tarjeta lo dice, que es más útil que dejar el hueco. */}
@@ -289,14 +357,16 @@ export function OrgCard({
         )}
       </div>
 
-      <div className="flex items-center gap-2.5">
+      {/* Cada acción en su fila y a todo el ancho: en un teléfono no hay
+          lugar para tres botones juntos sin que el texto se parta. */}
+      <div className="flex flex-col gap-2.5">
         {deeplink && !closed && (
           <a
             href={transferHref}
             // En Android el enlace pide la app y no hace falta pestaña.
             target={android ? undefined : "_blank"}
             rel="noopener noreferrer"
-            className={`btn ${deeplink.brandClass} btn-lg grow`}
+            className={`btn ${deeplink.brandClass} btn-lg w-full whitespace-nowrap`}
             onClick={abrirTransferencia}
           >
             <span className="text-base">{deeplink.label}</span>
@@ -306,7 +376,7 @@ export function OrgCard({
                 alt={deeplink.brandLogo.alt}
                 width={deeplink.brandLogo.width}
                 height={deeplink.brandLogo.height}
-                className="h-7 w-auto"
+                className="h-7 w-auto shrink-0"
               />
             )}
           </a>
@@ -317,14 +387,11 @@ export function OrgCard({
             track(tenantSlug, "compartir", org.slug);
             onShare(org);
           }}
-          className="btn btn-secondary btn-icon btn-lg shrink-0"
-          aria-label={`Compartir ${org.name}`}
+          className="btn btn-secondary btn-lg w-full whitespace-nowrap"
         >
           <Share2 size={18} strokeWidth={1.75} aria-hidden />
+          Compartir
         </button>
-        {org.links.slice(0, 2).map((link) => (
-          <LinkButton key={link.url} link={link} />
-        ))}
       </div>
     </article>
   );

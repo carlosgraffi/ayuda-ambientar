@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, Shuffle, X } from "lucide-react";
 import type { Organization, OrgType } from "@/lib/types";
 import { ORG_TYPE_LABEL } from "@/lib/types";
@@ -24,6 +24,10 @@ const TYPE_ORDER: OrgType[] = [
   "viandas",
   "familias",
   "comunidad",
+  "ong",
+  "municipio",
+  "red_informal",
+  "otro",
 ];
 
 export function OrgList({
@@ -39,6 +43,17 @@ export function OrgList({
   const [filter, setFilter] = useState<Filter>("todas");
   const [insumo, setInsumo] = useState<string>("");
   const [toast, setToast] = useState<string | null>(null);
+  // La organización que salió al azar; se muestra en una ventana.
+  const [alAzar, setAlAzar] = useState<Organization | null>(null);
+
+  useEffect(() => {
+    if (!alAzar) return;
+    const cerrar = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAlAzar(null);
+    };
+    document.addEventListener("keydown", cerrar);
+    return () => document.removeEventListener("keydown", cerrar);
+  }, [alAzar]);
 
   /**
    * "¿Quién necesita motobombas cerca de Epuyén?" — el filtro por insumo
@@ -91,13 +106,12 @@ export function OrgList({
       .sort((a, b) => Number(b.urgent) - Number(a.urgent));
   }, [organizations, query, filter, insumo]);
 
+  /** Para quien quiere ayudar y no sabe a cuál: una distinta cada vez. */
   function pickRandom() {
     if (!visible.length) return;
-    const org = visible[Math.floor(Math.random() * visible.length)];
-    document
-      .getElementById(`org-${org.slug}`)
-      ?.scrollIntoView({ block: "center" });
-    setToast(`Mirá ${org.name}`);
+    const otras = visible.filter((o) => o.slug !== alAzar?.slug);
+    const lista = otras.length ? otras : visible;
+    setAlAzar(lista[Math.floor(Math.random() * lista.length)]);
   }
 
   async function share(org: Organization) {
@@ -181,10 +195,6 @@ export function OrgList({
               <span className="chip-count">{f.count}</span>
             </button>
           ))}
-          <button type="button" className="chip" onClick={pickRandom}>
-            <Shuffle size={15} strokeWidth={1.75} aria-hidden />
-            Elegir una al azar
-          </button>
           {insumos.length > 0 && (
             <select
               value={insumo}
@@ -202,6 +212,17 @@ export function OrgList({
             </select>
           )}
         </div>
+
+        {!closed && organizations.length > 1 && (
+          <button
+            type="button"
+            className="btn btn-secondary btn-lg w-full whitespace-nowrap sm:w-auto sm:self-start"
+            onClick={pickRandom}
+          >
+            <Shuffle size={18} strokeWidth={1.75} aria-hidden />
+            ¿No sabés a cuál? Elegí una al azar
+          </button>
+        )}
 
         <p aria-live="polite" className="text-sm" style={{ color: "var(--text-muted)" }}>
           {visible.length === organizations.length
@@ -242,6 +263,46 @@ export function OrgList({
               />
             </div>
           ))}
+        </div>
+      )}
+
+      {alAzar && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Al azar: ${alAzar.name}`}
+          className="fixed inset-0 z-[150] flex items-end justify-center overflow-y-auto p-4 sm:items-center"
+          style={{ background: "rgba(0, 0, 0, 0.55)" }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAlAzar(null);
+          }}
+        >
+          <div className="flex w-full max-w-md flex-col gap-3">
+            <OrgCard
+              org={alAzar}
+              tenantSlug={tenantSlug}
+              closed={closed}
+              onShare={share}
+              onCopied={setToast}
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                className="btn btn-primary btn-lg whitespace-nowrap"
+                onClick={pickRandom}
+              >
+                <Shuffle size={18} strokeWidth={1.75} aria-hidden />
+                Elegir otra
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-lg whitespace-nowrap"
+                onClick={() => setAlAzar(null)}
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
